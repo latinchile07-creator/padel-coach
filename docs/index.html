@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Padel coach</title>
-<meta name="claude:search" content="Padel tactics trainer. Look at a match situation on a court diagram, choose where to hit or move, and learn why each option works or fails. Tracks which puzzles are solved, missed or new for each of 12 tactics, with animated step-by-step diagrams. Court-blue page with a yellow ball accent. Also: chess-style padel puzzles, padel quiz, tactics board.">
+<title>Next Shot Padel</title>
+<meta name="claude:search" content="Padel tactics trainer. Look at a match situation on a court diagram, choose where to hit or move, and learn why each option works or fails. Tracks which puzzles are solved, missed or new for each of 12 tactics, with animated step-by-step diagrams. Available in English, Spanish, Portuguese, Italian, French and German. Reads puzzles aloud. Court-blue page with a yellow ball accent. Also: chess-style padel puzzles, padel quiz, tactics board.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0c4fb5"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Padel coach">
+<meta name="theme-color" content="#0c4fb5"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Next Shot">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><link rel="stylesheet" href="fonts/fonts.css">
 <script>self.PADEL_APP=true;addEventListener('beforeinstallprompt',e=>{e.preventDefault();self.PADEL_PROMPT=e});navigator.serviceWorker?.register('sw.js').catch(()=>{})</script>
 <style>
@@ -18,6 +18,7 @@ h1{font-size:clamp(32px,4.4vw,50px)}h2{font-size:32px}h3{font-size:21px}p{margin
 .top{background:var(--court);color:#fff;padding-top:20px}
 .bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 20px;margin-bottom:20px}
 .bar b{font:700 20px "Barlow Semi Condensed",sans-serif}
+.bar select{width:auto}
 .bar a{color:#fff;padding:10px 0;margin-left:18px;text-underline-offset:4px}.bar a:first-child{margin-left:0}
 .call{max-width:26ch}.why{margin:10px 0 24px;max-width:62ch;font-size:17px}
 .hero{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:28px;align-items:start}
@@ -25,7 +26,7 @@ svg{display:block;width:100%;height:auto}
 .pl{transition:transform .7s ease}
 .step{min-height:3.1em;font-size:17px;margin:12px 0}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.tabs{margin-bottom:16px}.tabs button[aria-pressed=false]{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px #fff}
+.tabs{margin-bottom:16px}#hear{margin-left:auto}.tabs button[aria-pressed=false]{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px #fff}
 #opts{display:grid;gap:10px;margin:16px 0}#opts button{display:grid;grid-template-columns:28px minmax(0,1fr);text-align:left;background:var(--navy);color:#fff;padding:10px 14px;opacity:1}
 #opts button b{color:var(--ball)}#opts button.good{background:var(--ball);color:var(--navy)}#opts button.good b{color:inherit}#opts button.bad{box-shadow:inset 0 0 0 3px #ff8a1f}
 #opts small{grid-column:2;color:inherit;font-weight:400;font-size:15px}#marks g{cursor:pointer}[hidden]{display:none!important}
@@ -58,10 +59,10 @@ small,.soft{font-size:14px;color:var(--soft)}
 @media(prefers-reduced-motion:reduce){.pl{transition:none}html{scroll-behavior:auto}}
 </style></head><body>
 <section class="band top"><div class="in">
-<div class="bar"><b>Padel coach</b><nav aria-label="Sections"><a href="#prog">Progress</a><a href="#ask">Ask</a></nav></div>
+<div class="bar"><b>Next Shot Padel</b><nav aria-label="Sections"><a href="#prog">Progress</a><a href="#ask">Ask</a></nav><div class="row"><button type="button" class="q" id="mute" hidden></button><select id="lang" aria-label="Language"></select></div></div>
 <div id="install" hidden style="margin-bottom:20px;background:var(--navy);padding:14px 16px;border-radius:8px"><p id="ihow"></p><button type="button" id="ibtn" hidden style="margin-top:10px">Install app</button></div>
 <h1 class="call" id="call">Loading your puzzles</h1><p class="why" id="why"></p>
-<div class="row tabs"><button type="button" id="m-p" aria-pressed="true">Puzzles</button><button type="button" id="m-t" aria-pressed="false">Tactics</button></div>
+<div class="row tabs"><button type="button" id="m-p" aria-pressed="true">Puzzles</button><button type="button" id="m-t" aria-pressed="false">Tactics</button><button type="button" class="q" id="hear" hidden>Listen</button></div>
 <div class="hero"><div>
 <svg id="court" viewBox="-.6 -.6 21.2 11.2" role="img" aria-label="Padel court from above, showing player positions and ball path">
 <defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#dcf238"/></marker></defs>
@@ -89,83 +90,33 @@ small,.soft{font-size:14px;color:var(--soft)}
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 // Court in metres: x runs 0-20 with the net at 10; your team is on the left. Players: you, mate, opponent, opponent.
-const T=[
-{id:'net',n:'Hold the net as a pair',why:'The pair at the net wins most points. Getting there matters more than hitting hard.',s:[
-[[7,7.3,7,2.7,17.5,7.5,17.5,2.5],[17.5,2.5,7.1,3],'Both of you stand about 3 m from the net. The opponents are pinned at the glass.'],
-[[7.4,8,7,4.3,17.6,8.4,17.5,3],[17.6,8.4,7.6,8.1],'The ball goes to your side, so you both slide that way. Move as if a rope ties you together.'],
-[[7.2,7.4,7.2,2.9,17.8,7,17.8,3],[7.4,8,18,5],'Volley deep down the middle, then reset to your start positions.']],
-c:['Split step as they hit','Racket up in front of your chest','If one of you drops back, both drop back'],d:'Play first to 11 where only the net pair can score.',g:'Win 7 of 11 points when you start at the net.'},
-{id:'lob',n:'Lob to take the net',why:'A deep lob is how you get off the back wall and swap positions.',s:[
-[[2.5,7.5,2.5,2.5,13,7.3,13,2.7],[13,2.7,2.7,7.4],'You are stuck at the back and they own the net. Do not try to blast through them.'],
-[[2.5,7.5,2.5,2.5,14.5,7.3,15.5,2.6],[2.5,7.5,18.3,2],'Lob high and deep, cross-court, so it lands past their service line.'],
-[[7,7.3,7,2.7,17.7,7,18,2.4],null,'As they turn to chase it, both of you run in together and take the net.']],
-c:['Get under the ball with bent knees','Finish high; push, do not flick','Move only once you see it is deep'],d:'Lob 20 balls fed from the net, 10 to each corner.',g:'Land 7 of 10 past the service line.'},
-{id:'serve',n:'Serve and come in',why:'You serve to reach the net first, not to hit aces.',s:[
-[[2.8,6,7.2,2.7,13,8.2,18.2,2.3],[2.8,6,15.4,.7],'Serve underarm, diagonally, low towards the side glass. Your partner is already at the net.'],
-[[6.6,7,7.2,2.7,17,7.5,18.2,2.1],[18.2,2.1,6.8,6.6],'Follow the serve in straight away. Split step before they hit.'],
-[[7.2,7.2,7.2,2.7,17.8,7.2,17.8,2.8],[6.8,6.8,18,5],'Play the first volley deep and safe. Do not try to win the point yet.']],
-c:['Contact at or below waist height','Slice so the ball stays low off the glass','First serve in beats fast serve out'],d:'Serve 20 balls and run to volley position after each one.',g:'Get 8 of 10 first serves in, and reach the net each time.'},
-{id:'return',n:'Return with a purpose',why:'A floating return gives the server a free volley.',s:[
-[[1.8,7.7,3,2.7,12.8,7.3,17.2,4],[17.2,4,5,8.3],'Stand back and let the serve come to you, off the glass if needed.'],
-[[1.8,7.7,3,2.7,14.4,7.3,14,3.5],[1.8,7.7,18.3,8],'Lob over the net player. The other good option is low at the feet of the server running in.'],
-[[7,7.3,7,2.7,18,7.6,17.6,3],null,'If the lob is deep, you both take the net. If it is short, hold your ground at the back.']],
-c:['Short backswing','Pick lob or low before the serve','Get it in play every time'],d:'Return 20 serves: 10 lobs, then 10 low at the feet.',g:'Miss no more than 2 of 20.'},
-{id:'bandeja',n:'Bandeja to keep the net',why:'The bandeja answers a good lob without giving up your position.',s:[
-[[6.6,7.4,7,2.7,17.5,7.5,17.5,2.5],[17.5,2.5,4.8,7.4],'They lob you. Turn side-on at once and move back with side steps.'],
-[[4.8,7.5,6.4,3,17.6,7.5,18,2.4],[4.8,7.5,18.5,1.2],'Hit with slice at about head height, slow and deep into the far corner.'],
-[[7,7.3,7,2.7,18,7.3,18.4,2],null,'Go straight back to the net. The shot is only finished when you are in position.']],
-c:['Racket up early, other hand points at the ball','Hit in front of you, not behind','Placement over power'],d:'Feed 15 lobs. Play a bandeja and touch the net-position mark after each.',g:'Land 7 of 10 deep and get back to the net each time.'},
-{id:'middle',n:'Play the middle',why:'The gap between two players causes doubt and avoids side-glass angles.',s:[
-[[7.2,7.2,7.2,2.8,17.6,7.7,17.6,2.3],[17.6,7.7,7.4,7],'You are at the net and they are spread wide. Look at the gap.'],
-[[7.2,7.2,7.2,2.8,17.8,6,17.8,4],[7.2,7.2,18.3,5],'Volley firm and low between them. Make them decide who takes it.'],
-[[7.4,7,8.2,3,17.8,5.6,17.6,4.2],[17.6,4.2,8.3,3.1,14.5,.4],'They pop it up. Now your partner finishes into the open side.']],
-c:['Middle first, corners second','Aim for knee height','Wait for the weak ball before you attack'],d:'Rally to 11 where every volley must land in the middle third.',g:'Hit the middle with 8 of 10 volleys.'},
-{id:'glass',n:'Defend off the back glass',why:'The glass gives you time. Rushing the ball before it wastes that.',s:[
-[[2.4,7.5,2.5,2.5,13,7.3,13,2.7],[13,2.7,3.2,7.8,.1,8.3],'A deep ball is going to reach the glass. Let it go past you.'],
-[[1.5,7.2,2.5,2.5,13,7.3,13,2.7],[.1,8.3,2.3,8.5],'Turn and move back with it. Wait for it to come off the glass and drop.'],
-[[1.8,7.6,2.5,2.5,14.5,7.3,14.8,2.7],[2.3,8.3,18.2,7.8],'Hit it in front of you, moving forward. Lob if you are unsure.']],
-c:['Racket back before the bounce','Stay low until the ball drops','Leave an arm of space to the ball'],d:'Feed 20 deep balls. You may only hit after the glass.',g:'Get 15 of 20 back in play.'},
-{id:'corner',n:'Read the double glass',why:'Corner balls look hard, but most come back towards the middle.',s:[
-[[2.6,7.4,2.5,2.5,13,7.3,13,2.7],[13,2.7,3.3,8.9,2,9.9],'The ball bounces, then hits the side glass near the corner.'],
-[[2.9,6.2,2.5,2.5,13,7.3,13,2.7],[2,9.9,.1,8.5,1.9,7],'Step away from the corner and turn with the ball as it comes off the back glass.'],
-[[2.6,6.2,2.5,2.5,14.5,7.3,15,2.7],[2,7,18.2,2.2],'Give it room, then lob high to buy time.']],
-c:['Move away from the corner, not into it','Watch the ball the whole way','Small steps to adjust'],d:'Have a partner feed 20 balls into the corner by hand.',g:'Get 12 of 20 back over the net.'},
-{id:'chiquita',n:'Chiquita to the feet',why:'A soft low ball forces them to volley up, and that lets you move in.',s:[
-[[3.5,7.4,3,2.7,13,7.3,13,2.7],[13,2.7,3.7,7.3],'You get a comfortable ball at the back while they are at the net.'],
-[[3.5,7.4,3.4,2.7,13,7,13,2.7],[3.5,7.4,12.6,6.2],'Play it soft and low so it drops at their feet just past the net.'],
-[[6.9,7.2,6.9,2.8,13,6.8,13,2.8],[12.6,6.2,7,6.9],'Step in as they lift it, and volley the high reply.']],
-c:['Loose grip, short swing','Only from a balanced position','Follow the ball in'],d:'Rally cross-court: one plays chiquitas, one volleys.',g:'Make them volley from below net height 6 of 10 times.'},
-{id:'switch',n:'Switch when lobbed',why:'Two players going for one lob, or none, is a free point.',s:[
-[[7,7.3,7,2.7,17.5,7.5,17.5,2.5],[17.5,7.5,2,2.2],'The lob goes over your partner, who cannot reach it.'],
-[[2.6,3.2,6,6.2,15,7.3,15,2.7],null,'Call "mine" and run behind to take it. Your partner crosses to your side.'],
-[[2.4,2.8,2.6,7.4,13,7.3,13,2.7],[2.4,2.8,18.2,7.8],'Stay switched, both at the back, and lob to reset.']],
-c:['Call early and loudly','One runs, one crosses','Switch back only once the point allows it'],d:'Feed lobs over either player at random and call every ball.',g:'Make 10 calls in a row with no confusion.'},
-{id:'smash',n:'Choose the right overhead',why:'Smashing from too deep hands them an easy ball off the glass.',s:[
-[[7.4,7.2,7,2.7,17.5,7.5,17.5,2.5],[17.5,7.5,7.6,7.1],'The lob is short and you are close to the net, balanced. This one you can smash.'],
-[[7.6,7.2,7,2.7,17.6,7.8,17.5,2.5],[7.6,7.2,15.5,5.6,19.9,4.7,9,3],'Hit flat and hard so it comes off the back glass towards your side of the net.'],
-[[4.4,7.4,6.6,2.8,17.5,7.5,17.5,2.5],[4.4,7.4,18.5,1.2],'If the lob pushes you back past mid-court, do not smash. Play the bandeja.']],
-c:['Decide by where your feet are','Hit at full stretch','If in doubt, bandeja'],d:'Feed 20 lobs of mixed depth. Call "smash" or "bandeja" before you hit.',g:'Make the right call 17 of 20 times.'},
-{id:'vibora',n:'Víbora to add pressure',why:'Faster than a bandeja, with side spin that makes the ball skid off the glass.',s:[
-[[6.2,7.3,7,2.7,17.5,7.5,17.5,2.5],[17.5,2.5,5.8,7.3],'The lob is comfortable and you are balanced, just behind net position.'],
-[[5.8,7.4,6.8,2.8,17.5,7.5,17.8,2.4],[5.8,7.4,16.8,.1,18.6,1],'Brush around the outside of the ball. Aim low at the side glass, deep.'],
-[[7.2,7.3,7.2,2.8,17.8,7,18.4,1.8],null,'Close the net again and expect a weak reply.']],
-c:['Learn the bandeja first','Contact slightly to the side of your head','Spin before speed'],d:'Hit 15 at half speed, then 15 at match speed.',g:'Get 6 of 10 to skid off the side glass.'}];
+// Text is written in English and looked up in lang/<code>.json, which maps each English sentence to its translation. Anything missing shows in English.
+const LANGS={en:'English',es:'Español',pt:'Português',it:'Italiano',fr:'Français',de:'Deutsch'};
+let D={},lang='en';const tr=(s,v)=>(D[s]||s).replace(/\{(\w+)\}/g,(m,k)=>v?.[k]??m);
+const data=async f=>{const x=await fetch(f);if(!x.ok)throw Error(f);return x.json()};
+let saved='';try{saved=localStorage.getItem('padel-lang')||''}catch(e){}
+const first=[saved,...(navigator.languages||[navigator.language||'en'])].map(l=>String(l).slice(0,2).toLowerCase()).find(l=>LANGS[l])||'en';
+const still=[],walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);while(walk.nextNode()){const n=walk.currentNode;if(n.data.trim()&&!n.parentElement.closest('script,style,#lang'))still.push([n,n.data.trim()])}
+async function useLang(l){let d={};if(l!=='en')try{d=await data('lang/'+l+'.json')}catch(e){return false}D=d;lang=l;document.documentElement.lang=l;for(const[n,t]of still)if(n.isConnected)n.data=tr(t);$('court').setAttribute('aria-label',tr('Padel court from above, showing player positions and ball path'));$('lang').value=l;return true}
+$('lang').innerHTML=Object.entries(LANGS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');await useLang(first);
 // Puzzles live in puzzles.json: players' positions, the incoming ball, where the chosen line starts, and three options as [label, x, y, reason] with the best one first. Never reuse or change an id: people's progress is stored against it.
-let P=[];try{const x=await fetch('puzzles.json');if(!x.ok)throw 0;P=(await x.json()).filter(z=>T.some(t=>t.id===z.skill)&&z.options?.length===3).map(z=>({id:z.id,k:z.skill,d:z.level,q:z.question,p:z.players.map(Number),b:z.ball?.map(Number),h:z.from.map(Number),o:z.options}))}catch(e){}
-if(!P.length)$('call').textContent='The puzzles did not load. Check your connection and open this again.';
+let T=[],P=[];try{const[a,b]=await Promise.all([data('tactics.json'),data('puzzles.json')]);
+ T=a.map(z=>({id:z.id,n:z.name,why:z.why,s:z.steps.map(x=>[x.players,x.ball,x.text]),c:z.cues,d:z.drill,g:z.aim}));
+ P=b.filter(z=>T.some(t=>t.id===z.skill)&&z.options?.length===3).map(z=>({id:z.id,k:z.skill,d:z.level,q:z.question,p:z.players.map(Number),b:z.ball?.map(Number),h:z.from.map(Number),o:z.options}))}catch(e){P=[]}
+if(!P.length)$('call').textContent=tr('The puzzles did not load. Check your connection and open this again.');
 const by=id=>T.find(t=>t.id===id)||T[0];
 const app=!!self.PADEL_APP;let db=null,ready=false,failed=false,N=[],cfg={side:'right'},PR={},pc={streak:0},mode='p',pz=null,ord=[0,1,2],ans=-1,want=null,touched=false,mine=true,run=0,cur='',st=0,chat=[],picked=false,undo=null,busy=false,ok={};
 const isOk=p=>!!PR[p.id]?.ok,isNo=p=>!!PR[p.id]&&!PR[p.id].ok,of=id=>P.filter(p=>p.k===id);
 // The tactic to work on: most misses first, then the first one with puzzles left.
 const focus=()=>{const w=T.map(t=>[of(t.id).filter(isNo).length,t.id]).reduce((a,b)=>b[0]>a[0]?b:a);return w[0]?w[1]:(T.find(t=>of(t.id).some(p=>!PR[p.id]))||T[0]).id};
 function verdict(){
- if(failed)return['Your progress is not available here','Open this page signed in with the account that owns it. You can still study the tactics and try the puzzles.'];
- if(!ready)return['Loading your puzzles','You can start with the one below.'];
- const n=P.length,k=P.filter(isOk).length,m=P.filter(isNo).length,t=by(focus()),name=t.n.toLowerCase();
- if(!k&&!m)return['What would you play?','Look at the court, pick A, B or C, and find out why. There are '+n+' situations to solve.'];
- if(m)return[k+' of '+n+' solved, '+m+' to fix','Weakest right now: '+name+'. '+t.c[0]+'. Learn that tactic, then go again.'];
- if(k<n)return[k+' of '+n+' solved','Nothing left to fix. Next up: '+name+'.'];
- return['All '+n+' solved','Now do it on court. Replay them to stay sharp until new ones arrive.'];
+ if(failed)return[tr('Your progress is not available here'),tr('Open this page signed in with the account that owns it. You can still study the tactics and try the puzzles.')];
+ if(!ready)return[tr('Loading your puzzles'),tr('You can start with the one below.')];
+ const n=P.length,k=P.filter(isOk).length,m=P.filter(isNo).length,t=by(focus()),name=tr(t.n);
+ if(!k&&!m)return[tr('What would you play?'),tr('Look at the court, pick A, B or C, and find out why. There are {n} situations to solve.',{n})];
+ if(m)return[tr('{k} of {n} solved, {m} to fix',{k,n,m}),tr('Weakest right now: {name}. Learn that tactic, then go again.',{name})];
+ if(k<n)return[tr('{k} of {n} solved',{k,n}),tr('Nothing left to fix. Next up: {name}.',{name})];
+ return[tr('All {n} solved',{n}),tr('Now do it on court. Replay them to stay sharp until new ones arrive.')];
 }
 const Y=y=>cfg.side==='left'?10-y:y;
 function court(){
@@ -174,77 +125,95 @@ function court(){
  $('players').childNodes.forEach((g,i)=>g.style.transform=`translate(${p[i*2]}px,${Y(p[i*2+1])}px)`);
  let d='';if(b)for(let i=0;i<b.length;i+=2)d+=(i?'L':'M')+b[i]+' '+Y(b[i+1]);
  $('ball').innerHTML=b?`<path d="${d}" fill="none" stroke="#dcf238" stroke-width=".16" stroke-dasharray=".4 .25" marker-end="url(#ar)"/><circle cx="${b[0]}" cy="${Y(b[1])}" r=".24" fill="#dcf238"/>`:'';
- if(pm){$('step').textContent=ans<0?(b?'The dashed line is the ball coming to this position. ':'')+'Tap A, B or C on the court or in the list.':ans?'Not the best choice. This one will come back.':'Correct.';return}
- $('step').textContent=txt;$('count').textContent=`Step ${st+1} of ${t.s.length}`;$('prev').disabled=!st;$('next').textContent=st===t.s.length-1?'Replay':'Next step';
+ if(pm){$('step').textContent=ans<0?(b?tr('The dashed line is the ball coming to this position.')+' ':'')+tr('Tap A, B or C on the court or in the list.'):ans?tr('Not the best choice. This one will come back.'):tr('Correct.');return}
+ $('step').textContent=tr(txt);$('count').textContent=tr('Step {i} of {n}',{i:st+1,n:t.s.length});$('prev').disabled=!st;$('next').textContent=st===t.s.length-1?tr('Replay'):tr('Next step');
 }
 function tactic(){
  const t=by(cur);$('tac').value=t.id;
- $('info').innerHTML=`<p>${esc(t.why)}</p><h3 style="margin-top:14px">Think about</h3><ul>${t.c.map(c=>`<li>${esc(c)}</li>`).join('')}</ul><h3>Drill</h3><p>${esc(t.d)}</p><h3>Aim</h3><p>${esc(t.g)}</p>`;
+ $('info').innerHTML=`<p>${esc(tr(t.why))}</p><h3 style="margin-top:14px">${esc(tr('Think about'))}</h3><ul>${t.c.map(c=>`<li>${esc(tr(c))}</li>`).join('')}</ul><h3>${esc(tr('Drill'))}</h3><p>${esc(tr(t.d))}</p><h3>${esc(tr('Aim'))}</h3><p>${esc(tr(t.g))}</p>`;
  $('train').hidden=!of(t.id).length;court();
 }
+// Voice: the phone's own speech, in the chosen language. Phones only allow it after a tap, so nothing is read on load.
+const SP=self.speechSynthesis,REG={en:'en-AU',es:'es-ES',pt:'pt-BR',it:'it-IT',fr:'fr-FR',de:'de-DE'};let talkOn=true,said=[];try{talkOn=localStorage.getItem('padel-voice')!=='off'}catch(e){}
+const canTalk=!!SP&&!!self.SpeechSynthesisUtterance;if(canTalk){SP.getVoices();addEventListener('pagehide',()=>SP.cancel());document.addEventListener('visibilitychange',()=>{if(document.hidden)SP.cancel()})}
+function say(parts,asked){if(!canTalk||(!talkOn&&!asked))return;SP.cancel();
+ const want1=(navigator.languages||[]).find(l=>l.slice(0,2).toLowerCase()===lang&&l.length>2)||REG[lang],norm=v=>v.lang.replace('_','-').toLowerCase(),all=SP.getVoices(),fit=all.filter(v=>norm(v).slice(0,2)===lang);
+ if(all.length&&!fit.length){if(asked)toast(tr('This phone has no voice for this language. You can add one in its settings.'));return}
+ const v=fit.find(v=>norm(v)===want1.toLowerCase())||fit.find(v=>norm(v)===REG[lang].toLowerCase())||fit[0];
+ said=parts.filter(Boolean).map(t=>{const u=new SpeechSynthesisUtterance(t);u.lang=v?v.lang.replace('_','-'):want1;if(v)u.voice=v;u.rate=.98;SP.speak(u);return u})}
+const readPz=()=>ans<0?[tr(pz.q),...ord.map((o,i)=>'ABC'[i]+': '+tr(pz.o[o][0])+'.')]:ans?[tr('Not the best choice. This one will come back.'),tr(pz.o[ans][3]),'ABC'[ord.indexOf(0)]+': '+tr(pz.o[0][0])+'.',tr(pz.o[0][3])]:[tr('Correct.'),tr(pz.o[0][3])];
+const readT=()=>{const t=by(cur);return st?[tr(t.s[st][2])]:[tr(t.n)+'.',tr(t.why),tr(t.s[0][2])]};
+const read=asked=>say(mode==='p'?readPz():readT(),asked);
+const muteText=()=>{$('mute').hidden=$('hear').hidden=!canTalk||!P.length;$('mute').textContent=talkOn?tr('Voice on'):tr('Voice off');$('mute').setAttribute('aria-pressed',talkOn)};
 const pick1=()=>{if(want){const x=want;want=null;return x}const l=P.filter(p=>p!==pz),old=x=>Date.now()-(PR[x.id]?.at||0)>6e5,f=focus(),un=l.filter(p=>!PR[p.id]);
  return l.find(p=>PR[p.id]&&!PR[p.id].ok&&old(p))||un.find(p=>p.k===f)||un[0]||[...l].sort((a,b)=>(PR[a.id].ok-PR[b.id].ok)||PR[a.id].at-PR[b.id].at)[0]};
 function newPz(){pz=pick1();ans=-1;ord=[0,1,2].map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);puzzle()}
 function puzzle(){const pm=mode==='p';for(const[i,v]of[['pz',pm],['pstat',pm],['tp',!pm],['stepper',!pm]])$(i).hidden=!v;$('m-p').setAttribute('aria-pressed',pm);$('m-t').setAttribute('aria-pressed',!pm);
- $('pstat').textContent=ready?`${P.filter(isOk).length} of ${P.length} solved. ${pc.streak} in a row.`:'';
+ $('pstat').textContent=ready?tr('{k} of {n} solved. {s} in a row.',{k:P.filter(isOk).length,n:P.length,s:pc.streak}):'';
  if(!pm)return court();
- $('pq').textContent=pz.q;$('opts').innerHTML=ord.map((o,i)=>`<button type="button" data-pick="${i}"${ans>=0?' disabled':''} class="${ans<0?'':!o?'good':o===ans?'bad':''}"><b>${'ABC'[i]}</b><span>${esc(pz.o[o][0])}</span>${ans>=0?`<small>${esc(pz.o[o][3])}</small>`:''}</button>`).join('');
+ $('pq').textContent=tr(pz.q);$('opts').innerHTML=ord.map((o,i)=>`<button type="button" data-pick="${i}"${ans>=0?' disabled':''} class="${ans<0?'':!o?'good':o===ans?'bad':''}"><b>${'ABC'[i]}</b><span>${esc(tr(pz.o[o][0]))}</span>${ans>=0?`<small>${esc(tr(pz.o[o][3]))}</small>`:''}</button>`).join('');
  $('after').hidden=ans<0;court()}
 async function pick(i){if(ans>=0||mode!=='p')return;ans=ord[i];const w=ans===0?1:0,o=PR[pz.id],op=pc;
  const pid=pz.id;if(ready){PR[pid]={tries:(o?.tries||0)+1,right:(o?.right||0)+w,ok:w,at:Date.now()};pc={streak:w?pc.streak+1:0}}
- draw();$('pnext').focus({preventScroll:true});if(ready){const np=pc,na=PR[pid],[a,b]=await Promise.all([put('puzzles/'+pid,na),put('settings/puzzle',np)]);if(a)PR[pid]=na;if(b)pc=np;if(!a)o?PR[pid]=o:delete PR[pid];if(!b)pc=op;if(!a||!b)draw()}}
-const go=p=>{touched=true;want=p;mode='p';newPz();document.querySelector('.tabs').scrollIntoView()};
-const setMode=m=>{mode=m;if(m==='p'&&ans>=0)newPz();else if(m==='p')puzzle();else{tactic();puzzle()}};
-function open(id,go){mode='t';cur=id;st=0;picked=true;tactic();puzzle();if(go)document.querySelector('.tabs').scrollIntoView()}
+ read();draw();$('pnext').focus({preventScroll:true});if(ready){const np=pc,na=PR[pid],[a,b]=await Promise.all([put('puzzles/'+pid,na),put('settings/puzzle',np)]);if(a)PR[pid]=na;if(b)pc=np;if(!a)o?PR[pid]=o:delete PR[pid];if(!b)pc=op;if(!a||!b)draw()}}
+const go=p=>{touched=true;want=p;mode='p';newPz();document.querySelector('.tabs').scrollIntoView();read()};
+const setMode=m=>{mode=m;if(m==='p'&&ans>=0)newPz();else if(m==='p')puzzle();else{tactic();puzzle()}read()};
+function open(id,go){mode='t';cur=id;st=0;picked=true;tactic();puzzle();if(go)document.querySelector('.tabs').scrollIntoView();read()}
 function draw(){
  const v=verdict();$('call').textContent=v[0];$('why').textContent=v[1];
  if(!picked)cur=focus();tactic();puzzle();
- $('bk').hidden=!ready||mine;$('low').hidden=app&&!ready;$('nt').hidden=app;$('wipe').hidden=!ready||!Object.keys(PR).length;$('where').textContent=ready&&!mine?(app?'Your progress is saved only on this phone. Copy a backup before you change phones or delete the app.':'Your progress is saved only in this browser. Clearing its data deletes it, and other devices will not show it.'):'';$('s-side').value=cfg.side;
- const n=P.filter(isOk).length,m=P.filter(isNo).length;$('sum').textContent=ready?`${n} solved, ${m} missed, ${P.length-n-m} new.`:'';
- $('skills').innerHTML=T.map(t=>{const l=of(t.id);return`<div class="sk"><button type="button" data-open="${t.id}">${esc(t.n)}</button><div class="dots">${l.map((p,i)=>`<button type="button" data-go="${esc(p.id)}" class="${isOk(p)?'ok':isNo(p)?'no':''}" aria-label="${esc(t.n)}, puzzle ${i+1}: ${isOk(p)?'solved':isNo(p)?'missed':'new'}"></button>`).join('')}</div></div>`}).join('');
- $('notes').innerHTML=N.length?N.map(n=>`<div class="item"><small>${esc(new Date(n.at).toLocaleDateString(undefined,{day:'numeric',month:'short'}))}</small>\n${esc(n.text)}<div class="row"><button class="q" type="button" data-nodel="${esc(n.id)}">Delete</button></div></div>`).join(''):'<p class="soft" style="margin-top:10px">'+(mine?'Check-in reviews and answers you save will appear here.':'Answers you save will appear here.')+'</p>';
+ $('bk').hidden=!ready||mine;$('low').hidden=app&&!ready;$('nt').hidden=app;$('wipe').hidden=!ready||!Object.keys(PR).length;$('where').textContent=ready&&!mine?(app?tr('Your progress is saved only on this phone. Copy a backup before you change phones or delete the app.'):tr('Your progress is saved only in this browser. Clearing its data deletes it, and other devices will not show it.')):'';$('s-side').value=cfg.side;
+ const n=P.filter(isOk).length,m=P.filter(isNo).length;$('sum').textContent=ready?tr('{k} solved, {m} missed, {w} new.',{k:n,m,w:P.length-n-m}):'';
+ $('skills').innerHTML=T.map(t=>{const l=of(t.id);return`<div class="sk"><button type="button" data-open="${t.id}">${esc(tr(t.n))}</button><div class="dots">${l.map((p,i)=>`<button type="button" data-go="${esc(p.id)}" class="${isOk(p)?'ok':isNo(p)?'no':''}" aria-label="${esc(tr(t.n))}, ${i+1}: ${esc(isOk(p)?tr('Solved'):isNo(p)?tr('Missed'):tr('New'))}"></button>`).join('')}</div></div>`}).join('');
+ $('notes').innerHTML=N.length?N.map(n=>`<div class="item"><small>${esc(new Date(n.at).toLocaleDateString(lang,{day:'numeric',month:'short'}))}</small>\n${esc(n.text)}<div class="row"><button class="q" type="button" data-nodel="${esc(n.id)}">${esc(tr('Delete'))}</button></div></div>`).join(''):'<p class="soft" style="margin-top:10px">'+(mine?tr('Check-in reviews and answers you save will appear here.'):tr('Answers you save will appear here.'))+'</p>';
 }
-function talk(){$('chat').innerHTML=chat.map((m,i)=>m.role==='user'?`<p class="me">${esc(m.content)}</p>`:`<div><p>${esc(m.content)}</p>${m.end&&ready?`<button class="q" type="button" data-keep="${i}" style="margin-top:8px"${m.kept?' disabled':''}>${m.kept?'Saved':'Save to notes'}</button>`:''}</div>`).join('')}
+function talk(){$('chat').innerHTML=chat.map((m,i)=>m.role==='user'?`<p class="me">${esc(m.content)}</p>`:`<div><p>${esc(m.content)}</p>${m.end&&ready?`<button class="q" type="button" data-keep="${i}" style="margin-top:8px"${m.kept?' disabled':''}>${esc(m.kept?tr('Saved'):tr('Save to notes'))}</button>`:''}</div>`).join('')}
 let tt;function toast(m,u){undo=u||null;$('toast').firstElementChild.textContent=m;$('toast').lastElementChild.hidden=!u;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,7000)}
-const put=async(p,d,m)=>{try{d?await db.doc(p).set(d):await db.doc(p).delete();if(m)toast(m);return true}catch(e){toast('That did not save. Check your connection and try again.');return false}};
+const put=async(p,d,m)=>{try{d?await db.doc(p).set(d):await db.doc(p).delete();if(m)toast(tr(m));return true}catch(e){toast(tr('That did not save. Check your connection and try again.'));return false}};
 const setCfg=o=>{const old=cfg;cfg={...cfg,...o};draw();if(ready)put('settings/main',cfg).then(k=>{if(!k){cfg=old;draw()}})};
 const strip=({id,...d})=>d;
-$('players').innerHTML=[['You','#dcf238'],['Mate','#fff'],['Opp','#06193a'],['Opp','#06193a']].map(([n,c])=>`<g class="pl"><ellipse cx=".12" cy=".16" rx=".52" ry=".5" fill="#06193a" opacity=".35"/><circle r=".48" fill="${c}" stroke="#fff" stroke-width=".08"/><text y="1.3" text-anchor="middle" font-size=".85" font-weight="600" fill="#fff" font-family="Barlow,sans-serif">${n}</text></g>`).join('');
-$('tac').innerHTML=T.map(t=>`<option value="${t.id}">${esc(t.n)}</option>`).join('');
-$('presets').innerHTML=['What should I fix first?','Plan a practice from my misses','Explain my weakest tactic'].map(q=>`<button class="q" type="button" data-q="${q}">${q}</button>`).join('');
-$('m-p').onclick=()=>setMode('p');$('m-t').onclick=()=>setMode('t');$('pnext').onclick=()=>{newPz();$('opts').querySelector('button').focus({preventScroll:true})};$('plearn').onclick=()=>open(pz.k,1);$('marks').onclick=e=>{const g=e.target.closest('[data-pick]');if(g)pick(+g.dataset.pick)};
-$('tac').onchange=e=>open(e.target.value);$('next').onclick=()=>{st=(st+1)%by(cur).s.length;court()};$('prev').onclick=()=>{st=Math.max(0,st-1);court()};
+function words(){
+muteText();$('players').innerHTML=[['You','#dcf238'],['Mate','#fff'],['Opp','#06193a'],['Opp','#06193a']].map(([n,c])=>`<g class="pl"><ellipse cx=".12" cy=".16" rx=".52" ry=".5" fill="#06193a" opacity=".35"/><circle r=".48" fill="${c}" stroke="#fff" stroke-width=".08"/><text y="1.3" text-anchor="middle" font-size=".85" font-weight="600" fill="#fff" font-family="Barlow,sans-serif">${esc(tr(n))}</text></g>`).join('');
+$('tac').innerHTML=T.map(t=>`<option value="${t.id}">${esc(tr(t.n))}</option>`).join('');
+$('presets').innerHTML=['What should I fix first?','Plan a practice from my misses','Explain my weakest tactic'].map(q=>`<button class="q" type="button" data-q="${esc(tr(q))}">${esc(tr(q))}</button>`).join('');
+if(app&&!$('install').hidden)$('ihow').textContent=ios?tr('Install it first: in Safari, tap Share, then Add to Home Screen. Open it from there, because the installed app keeps its own separate progress.'):tr('Install it on your phone: open the browser menu and choose Install app or Add to Home screen.');
+}
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent));words();
+$('hear').onclick=()=>read(true);$('mute').onclick=()=>{talkOn=!talkOn;try{localStorage.setItem('padel-voice',talkOn?'on':'off')}catch(e){}muteText();if(talkOn)read();else SP.cancel()};
+$('lang').onchange=async e=>{if(canTalk)SP.cancel();const l=e.target.value;if(!await useLang(l)){e.target.value=lang;return toast(tr('That language did not load. Check your connection and try again.'))}try{localStorage.setItem('padel-lang',l)}catch(x){}words();draw();talk()};
+$('m-p').onclick=()=>setMode('p');$('m-t').onclick=()=>setMode('t');$('pnext').onclick=()=>{newPz();read();$('opts').querySelector('button').focus({preventScroll:true})};$('plearn').onclick=()=>open(pz.k,1);$('marks').onclick=e=>{const g=e.target.closest('[data-pick]');if(g)pick(+g.dataset.pick)};
+$('tac').onchange=e=>open(e.target.value);$('next').onclick=()=>{st=(st+1)%by(cur).s.length;court();read()};$('prev').onclick=()=>{st=Math.max(0,st-1);court();read()};
 $('train').onclick=()=>{const l=of(cur);go(l.find(isNo)||l.find(p=>!PR[p.id])||l[0])};
-$('wipe').onclick=async()=>{const old={...PR},os=pc;for(const id in old)if(!await put('puzzles/'+id))return;await put('settings/puzzle',{streak:0});toast('Progress cleared',async()=>{for(const id in old)await put('puzzles/'+id,strip({id,...old[id]}));await put('settings/puzzle',os)})};
+$('wipe').onclick=async()=>{const old={...PR},os=pc;for(const id in old)if(!await put('puzzles/'+id))return;await put('settings/puzzle',{streak:0});toast(tr('Progress cleared'),async()=>{for(const id in old)await put('puzzles/'+id,strip({id,...old[id]}));await put('settings/puzzle',os)})};
 $('s-side').onchange=e=>setCfg({side:e.target.value});
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
  if(D.pick)pick(+D.pick);
  else if(D.open)open(D.open,1);
  else if(D.go)go(P.find(p=>p.id===D.go));
- else if(D.nodel){const n=N.find(x=>x.id===D.nodel);if(n&&await put('notes/'+n.id))toast('Note deleted',()=>put('notes/'+n.id,strip(n),'Note restored'))}
- else if(D.keep){const m=chat[D.keep];if(await put('notes/n'+Date.now().toString(36),{at:Date.now(),text:m.content.slice(0,4000)},'Saved to notes')){m.kept=true;talk()}}
+ else if(D.nodel){const n=N.find(x=>x.id===D.nodel);if(n&&await put('notes/'+n.id))toast(tr('Note deleted'),()=>put('notes/'+n.id,strip(n),tr('Note restored')))}
+ else if(D.keep){const m=chat[D.keep];if(await put('notes/n'+Date.now().toString(36),{at:Date.now(),text:m.content.slice(0,4000)},tr('Saved to notes'))){m.kept=true;talk()}}
  else if(D.q)ask(D.q)});
 $('toast').lastElementChild.onclick=()=>{$('toast').hidden=true;undo?.()};
 $('qf').onsubmit=e=>{e.preventDefault();const q=$('f-q').value.trim();if(q&&!busy){$('f-q').value='';ask(q)}};
 const RK=/^(sessions|skills|notes|puzzles|settings)\/[\w-]+$/;
-$('bkcopy').onclick=async()=>{const t=JSON.stringify(db.dump());$('f-bk').value=t;try{await navigator.clipboard.writeText(t);toast('Backup copied')}catch(e){$('f-bk').select();toast('Select the text and copy it')}};
+$('bkcopy').onclick=async()=>{const t=JSON.stringify(db.dump());$('f-bk').value=t;try{await navigator.clipboard.writeText(t);toast(tr('Backup copied'))}catch(e){$('f-bk').select();toast(tr('Select the text and copy it'))}};
 $('bkload').onclick=()=>{let d;try{d=JSON.parse($('f-bk').value)}catch(e){}
- if(!d||typeof d!=='object'||Array.isArray(d)||!Object.keys(d).length||!Object.entries(d).every(([k,v])=>RK.test(k)&&v&&typeof v==='object'))return toast('That is not a backup from this app.');
- const old=db.dump();try{db.load(d);$('f-bk').value='';toast('Backup restored. It replaced the progress that was here.',()=>db.load(old))}catch(e){toast('That did not save. This phone may be out of space.')}};
+ if(!d||typeof d!=='object'||Array.isArray(d)||!Object.keys(d).length||!Object.entries(d).every(([k,v])=>RK.test(k)&&v&&typeof v==='object'))return toast(tr('That is not a backup from this app.'));
+ const old=db.dump();try{db.load(d);$('f-bk').value='';toast(tr('Backup restored. It replaced the progress that was here.'),()=>db.load(old))}catch(e){toast(tr('That did not save. This phone may be out of space.'))}};
 if(app){$('ask').hidden=true;document.querySelector('a[href="#ask"]').hidden=true;navigator.storage?.persist?.().catch(()=>{});
- if(!matchMedia('(display-mode:standalone)').matches&&!navigator.standalone){const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent));
-  $('install').hidden=false;$('ihow').textContent=ios?'Install it first: in Safari, tap Share, then Add to Home Screen. Open it from there, because the installed app keeps its own separate progress.':'Install it on your phone: open the browser menu and choose Install app or Add to Home screen.';
+ if(!matchMedia('(display-mode:standalone)').matches&&!navigator.standalone){
+  $('install').hidden=false;words();
   const ask=e=>{$('ibtn').hidden=false;$('ibtn').onclick=async()=>{await e.prompt();$('install').hidden=true}};if(self.PADEL_PROMPT)ask(self.PADEL_PROMPT);addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask(e)})}}
 const sampleP=window.claude?.use?.('sample')??Promise.resolve(null);
 async function ask(q){if(busy)return;busy=true;$('send').disabled=true;const past=chat.filter(m=>m.role==='user'||m.end).slice(-8).map(m=>({role:m.role,content:m.content}));
- const a={role:'assistant',content:'Thinking…'};chat.push({role:'user',content:q},a);talk();
- const ctx=`You are a padel coach talking to one player. Style: direct. Say plainly what is wrong and what to do next. No pep talk, no insults. Under 180 words, plain text without markdown, short lines. Use padel rules and tactics accurately, not tennis ones. Base claims about the player only on the data; if the data is thin, say so and tell them to solve more puzzles. For pain or injury, tell them to stop and see a professional.
+ const a={role:'assistant',content:tr('Thinking…')};chat.push({role:'user',content:q},a);talk();
+ const ctx=`You are a padel coach talking to one player. Style: direct. Say plainly what is wrong and what to do next. No pep talk, no insults. Answer in ${LANGS[lang]} unless the player writes in another language. Under 180 words, plain text without markdown, short lines. Use padel rules and tactics accurately, not tennis ones. Base claims about the player only on the data; if the data is thin, say so and tell them to solve more puzzles. For pain or injury, tell them to stop and see a professional.
 Side played: ${cfg.side}. Tactics covered: ${T.map(t=>t.n).join('; ')}.
 Tactics puzzles: ${P.filter(isOk).length} of ${P.length} solved. Missed: ${P.filter(isNo).map(p=>by(p.k).n+': '+p.q+' Best answer: '+p.o[0][0]).join(' | ')||'none'}. Not tried yet: ${P.filter(p=>!PR[p.id]).length}. No match results are recorded.`;
  try{const sample=await sampleP;if(!sample)throw{code:'none'};
   const h=[...past,{role:'user',content:q}];while(h[0].role!=='user')h.shift();h[0]={role:'user',content:ctx+'\n\nPlayer: '+h[0].content};
   const r=await sample(h,{cache:false,onText:({text})=>{a.content=text;const p=$('chat').lastElementChild?.querySelector('p');if(p)p.textContent=text}});a.content=r.text;a.end=true}
- catch(e){a.content=e?.code==='rate_limited'?'Too many questions for now. Try again in a few minutes.':e?.code==='none'||e?.code==='not_granted'?'I cannot answer here. Sign in to Claude, open this page again and allow it to ask Claude.':'That answer did not come through. Ask again.'}
+ catch(e){a.content=e?.code==='rate_limited'?tr('Too many questions for now. Try again in a few minutes.'):e?.code==='none'||e?.code==='not_granted'?tr('I cannot answer here. Sign in to Claude, open this page again and allow it to ask Claude.'):tr('That answer did not come through. Ask again.')}
  busy=false;$('send').disabled=false;talk()}
 async function load(){
  // The owner's log lives in the artifact's database, readable only by the owner. Everyone else gets a log in their own browser.

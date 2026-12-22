@@ -1,8 +1,9 @@
 """Builds the phone app in docs/ (what GitHub Pages serves) from index.html and puzzles.json. Run after changing either: python3 build.py"""
 import json, pathlib, re, shutil
+from strings import strings
 d = pathlib.Path(__file__).parent
 page = (d / 'index.html').read_text()
-skills = set(re.findall(r"^\{id:'(\w+)',n:", page, re.M))
+skills = {t['id'] for t in json.loads((d / 'tactics.json').read_text())}
 seen = set()
 for p in json.loads((d / 'puzzles.json').read_text()):
     i = p['id']
@@ -12,10 +13,21 @@ for p in json.loads((d / 'puzzles.json').read_text()):
     assert len(p['players']) == 8 and len(p['from']) == 2 and len(p['options']) == 3, f'{i}: wrong shape'
     pts = [p['players'], p['ball'] or [], p['from'], *[o[1:3] for o in p['options']]]
     assert all(0 <= v <= (10 if n % 2 else 20) for a in pts for n, v in enumerate(a)), f'{i}: off the court'
-page, n = re.subn(r'<link rel="stylesheet" href="https://fonts[^>]*>', '''<meta name="theme-color" content="#0c4fb5"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Padel coach">
+page, n = re.subn(r'<link rel="stylesheet" href="https://fonts[^>]*>', '''<meta name="theme-color" content="#0c4fb5"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Next Shot">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><link rel="stylesheet" href="fonts/fonts.css">
 <script>self.PADEL_APP=true;addEventListener('beforeinstallprompt',e=>{e.preventDefault();self.PADEL_PROMPT=e});navigator.serviceWorker?.register('sw.js').catch(()=>{})</script>''', page)
 assert n == 1
 (d / 'docs/index.html').write_text(page)
 shutil.copy(d / 'puzzles.json', d / 'docs/puzzles.json')
+shutil.copy(d / 'tactics.json', d / 'docs/tactics.json')
+shutil.copytree(d / 'lang', d / 'docs/lang', dirs_exist_ok=True)
 print(len(seen), 'puzzles')
+english = strings(d)
+for f in sorted((d / 'lang').glob('*.json')):
+    words = json.loads(f.read_text())
+    marks = lambda x: sorted(re.findall(r'\{\w+\}', x))
+    for k, v in words.items():
+        assert marks(k) == marks(v), f'{f.name}: placeholders differ in {k!r}'
+    missing = [x for x in english if x not in words]
+    print(f.name, f'{len(english) - len(missing)} of {len(english)} translated')
+    for x in missing: print('   missing:', x)
