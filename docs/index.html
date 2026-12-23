@@ -17,7 +17,7 @@ h1{font-size:clamp(32px,4.4vw,50px)}h2{font-size:32px}h3{font-size:21px}p{margin
 .band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.in{max-width:1240px;margin:auto}
 .top{background:var(--court);color:#fff;padding-top:20px}
 .bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 20px;margin-bottom:20px}
-.bar b{font:700 20px "Barlow Semi Condensed",sans-serif}
+.bar b{display:flex;align-items:center;gap:9px;font:700 20px "Barlow Semi Condensed",sans-serif}.bar b svg{width:32px;flex:none}
 .bar select{width:auto}
 .bar a{color:#fff;padding:10px 0;margin-left:18px;text-underline-offset:4px}.bar a:first-child{margin-left:0}
 .call{max-width:26ch}.why{margin:10px 0 24px;max-width:62ch;font-size:17px}
@@ -64,7 +64,7 @@ small,.soft{font-size:14px;color:var(--soft)}
 @media(prefers-reduced-motion:reduce){.pl{transition:none}html{scroll-behavior:auto}}
 </style></head><body>
 <section class="band top"><div class="in">
-<div class="bar"><b>Read the Glass</b><nav aria-label="Sections"><a href="#prog">Progress</a><a href="#ask">Ask</a></nav><div class="row"><button type="button" class="q" id="mute" hidden></button><select id="lang" aria-label="Language"></select></div></div>
+<div class="bar"><b><svg aria-hidden="true" viewBox="66 86 376 358"><path d="M346 92L436 130V436L346 398Z" fill="#bfe6ff"/><path d="M346 214L436 158V196L346 252ZM346 278L436 222V238L346 294Z" fill="#fff" opacity=".85"/><g fill="#fff"><circle cx="112" cy="112" r="19"/><circle cx="180" cy="151" r="19"/><circle cx="248" cy="190" r="19"/><circle cx="312" cy="230" r="19"/></g><circle cx="184" cy="326" r="112" fill="#dcf238"/><path d="M125 231A112 112 0 0 1 98 397M243 421A112 112 0 0 1 270 255" fill="none" stroke="#fff" stroke-width="16"/></svg>Read the Glass</b><nav aria-label="Sections"><a href="#prog">Progress</a><a href="#ask">Ask</a></nav><div class="row"><button type="button" class="q" id="mute" hidden></button><select id="lang" aria-label="Language"></select></div></div>
 <div id="install" hidden style="margin-bottom:20px;background:var(--navy);padding:14px 16px;border-radius:8px"><p id="ihow"></p><button type="button" id="ibtn" hidden style="margin-top:10px">Install app</button></div>
 <h1 class="call" id="call">Loading your puzzles</h1><p class="why" id="why"></p>
 <div class="row tabs"><button type="button" id="m-p" aria-pressed="true">Puzzles</button><button type="button" id="m-t" aria-pressed="false">Tactics</button><button type="button" id="m-s" aria-pressed="false">Shots</button><button type="button" class="q" id="hear" hidden>Listen</button></div>
