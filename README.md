@@ -1,4 +1,4 @@
-# Next Shot Padel
+# Read the Glass
 
 Padel tactics as puzzles: look at a match situation, choose the play, see why it works. Installs on a phone from the browser, reads aloud, works offline, and keeps each person's progress on their own phone.
 

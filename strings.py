@@ -15,7 +15,7 @@ class Text(HTMLParser):
 def strings(d):
     page = (d / 'index.html').read_text()
     t = Text(); t.feed(page)
-    out = [x for x in t.out if x != 'Next Shot Padel']
+    out = [x for x in t.out if x != 'Read the Glass']
     out += [x.replace("\\'", "'") for x in re.findall(r"\btr\('((?:[^'\\]|\\.)*)'", page)]
     out += re.findall(r"\$\{H\('([^']+)'\)\}", page) + re.findall(r"T\([^()]*,'([A-Z][^']+)'\)", page) + [re.search(r"N0='([^']+)'", page)[1]]
     out += ['Padel court from above, showing player positions and ball path', 'You', 'Mate', 'Opp']

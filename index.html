@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Next Shot Padel</title>
+<title>Read the Glass: padel puzzles</title>
 <meta name="claude:search" content="Padel tactics trainer. Look at a match situation on a court diagram, choose where to hit or move, and learn why each option works or fails. Some puzzles come from real professional points and credit the match. Tracks which puzzles are solved, missed or new for each of 12 tactics, with animated step-by-step diagrams. Available in English, Spanish, Portuguese, Italian, French and German. Also has animated demos of ten shots, from serve to smash, with steps, tips and when to use each. Reads puzzles aloud. Court-blue page with a yellow ball accent. Also: chess-style padel puzzles, padel quiz, tactics board.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
@@ -62,7 +62,7 @@ small,.soft{font-size:14px;color:var(--soft)}
 @media(prefers-reduced-motion:reduce){.pl{transition:none}html{scroll-behavior:auto}}
 </style></head><body>
 <section class="band top"><div class="in">
-<div class="bar"><b>Next Shot Padel</b><nav aria-label="Sections"><a href="#prog">Progress</a><a href="#ask">Ask</a></nav><div class="row"><button type="button" class="q" id="mute" hidden></button><select id="lang" aria-label="Language"></select></div></div>
+<div class="bar"><b>Read the Glass</b><nav aria-label="Sections"><a href="#prog">Progress</a><a href="#ask">Ask</a></nav><div class="row"><button type="button" class="q" id="mute" hidden></button><select id="lang" aria-label="Language"></select></div></div>
 <div id="install" hidden style="margin-bottom:20px;background:var(--navy);padding:14px 16px;border-radius:8px"><p id="ihow"></p><button type="button" id="ibtn" hidden style="margin-top:10px">Install app</button></div>
 <h1 class="call" id="call">Loading your puzzles</h1><p class="why" id="why"></p>
 <div class="row tabs"><button type="button" id="m-p" aria-pressed="true">Puzzles</button><button type="button" id="m-t" aria-pressed="false">Tactics</button><button type="button" id="m-s" aria-pressed="false">Shots</button><button type="button" class="q" id="hear" hidden>Listen</button></div>
@@ -218,7 +218,7 @@ const muteText=()=>{$('mute').hidden=$('hear').hidden=!(AC||canTalk)||!P.length;
 const pick1=()=>{if(want){const x=want;want=null;return x}const l=P.filter(p=>p!==pz),old=x=>Date.now()-(PR[x.id]?.at||0)>6e5,f=focus(),un=l.filter(p=>!PR[p.id]);
  return l.find(p=>PR[p.id]&&!PR[p.id].ok&&old(p))||un.find(p=>p.k===f)||un[0]||[...l].sort((a,b)=>(PR[a.id].ok-PR[b.id].ok)||PR[a.id].at-PR[b.id].at)[0]};
 // Feedback goes out as a message the player sends; nothing is stored. It is written in English so the owner can read it, with the player's own words added.
-const report=()=>{const w=$('fbt').value.trim();return`Next Shot Padel, puzzle ${pz.id}\n"${pz.q}"\n${ans<0?'Not answered yet':'I picked: '+pz.o[ans][0]}\nLanguage: ${LANGS[lang]}${w?'\nWhat is wrong: '+w:''}`};
+const report=()=>{const w=$('fbt').value.trim();return`Read the Glass, puzzle ${pz.id}\n"${pz.q}"\n${ans<0?'Not answered yet':'I picked: '+pz.o[ans][0]}\nLanguage: ${LANGS[lang]}${w?'\nWhat is wrong: '+w:''}`};
 const fbLink=()=>$('fbw').href='https://wa.me/?text='+encodeURIComponent(report()),fbShow=v=>{$('fb').hidden=!v;$('fbo').setAttribute('aria-expanded',v);if(v)fbLink()};
 function newPz(){pz=pick1();warm();ans=-1;$('fbt').value='';fbShow(false);ord=[0,1,2].map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);puzzle()}
 function puzzle(){const pm=mode==='p',tm=mode==='t',sm=mode==='s';for(const[i,v]of[['pz',pm],['pq',pm],['pstat',pm],['tp',tm],['stepper',tm],['sp',sm],['sd',sm],['step',!sm]])$(i).hidden=!v;$('m-p').setAttribute('aria-pressed',pm);$('m-t').setAttribute('aria-pressed',tm);$('m-s').setAttribute('aria-pressed',sm);$('m-s').hidden=!Z.length;$('court').toggleAttribute('hidden',sm);document.querySelector('.hero').classList.toggle('up',!sm);document.querySelector('.hero').classList.toggle('pm',pm);const vd=sm?[tr(sh().name),tr(sh().what)]:verdict();$('call').textContent=vd[0];$('why').textContent=vd[1];if(sm)return;

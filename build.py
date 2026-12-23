@@ -13,7 +13,7 @@ for p in json.loads((d / 'puzzles.json').read_text()):
     assert len(p['players']) == 8 and len(p['from']) == 2 and len(p['options']) == 3, f'{i}: wrong shape'
     pts = [p['players'], p['ball'] or [], p['from'], *[o[1:3] for o in p['options']]]
     assert all(0 <= v <= (10 if n % 2 else 20) for a in pts for n, v in enumerate(a)), f'{i}: off the court'
-page, n = re.subn(r'<link rel="stylesheet" href="https://fonts[^>]*>', '''<meta name="theme-color" content="#0c4fb5"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Next Shot">
+page, n = re.subn(r'<link rel="stylesheet" href="https://fonts[^>]*>', '''<meta name="theme-color" content="#0c4fb5"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Read the Glass">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><link rel="stylesheet" href="fonts/fonts.css">
 <script>self.PADEL_APP=true;addEventListener('beforeinstallprompt',e=>{e.preventDefault();self.PADEL_PROMPT=e});navigator.serviceWorker?.register('sw.js').catch(()=>{})</script>''', page)
 assert n == 1
