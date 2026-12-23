@@ -1,6 +1,6 @@
 """Builds the phone app in docs/ (what GitHub Pages serves) from index.html and puzzles.json. Run after changing either: python3 build.py"""
 import json, pathlib, re, shutil
-from strings import strings
+from strings import spoken, strings
 d = pathlib.Path(__file__).parent
 page = (d / 'index.html').read_text()
 skills = {t['id'] for t in json.loads((d / 'tactics.json').read_text())}
@@ -19,7 +19,7 @@ page, n = re.subn(r'<link rel="stylesheet" href="https://fonts[^>]*>', '''<meta 
 assert n == 1
 (d / 'docs/index.html').write_text(page)
 shutil.copy(d / 'puzzles.json', d / 'docs/puzzles.json')
-shutil.copy(d / 'tactics.json', d / 'docs/tactics.json')
+for f in ('tactics.json', 'shots.json'): shutil.copy(d / f, d / 'docs' / f)
 shutil.copytree(d / 'lang', d / 'docs/lang', dirs_exist_ok=True)
 print(len(seen), 'puzzles')
 english = strings(d)
@@ -31,3 +31,10 @@ for f in sorted((d / 'lang').glob('*.json')):
     missing = [x for x in english if x not in words]
     print(f.name, f'{len(english) - len(missing)} of {len(english)} translated')
     for x in missing: print('   missing:', x)
+for f in sorted((d / 'docs/audio').glob('*.json')):
+    clips = json.loads(f.read_text())
+    words = {} if f.stem == 'en' else json.loads((d / 'lang' / f.name).read_text())
+    for pack in {c[0] for c in clips.values()}: assert (f.parent / f'{f.stem}-{pack}.mp3').exists(), f'{f.name}: no recording {pack}'
+    silent = [x for x in spoken(d) if words.get(x, x) not in clips]
+    print('voice', f.stem, f'{len(silent)} not recorded')
+    for x in silent: print('   not recorded:', x)

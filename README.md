@@ -1,6 +1,6 @@
 # Next Shot Padel
 
-Padel tactics as puzzles: look at a match situation, choose the play, see why it works. Installs on a phone from the browser, works offline, and keeps each person's progress on their own phone.
+Padel tactics as puzzles: look at a match situation, choose the play, see why it works. Installs on a phone from the browser, reads aloud, works offline, and keeps each person's progress on their own phone.
 
 ## Add a language
 
@@ -12,7 +12,7 @@ Copy a file in `lang/`, translate the right-hand side of each line, then add the
 2. Run `python3 build.py`, which checks every puzzle and updates `docs/`. It lists any text that still needs translating; add those to the files in `lang/`. Until then the app shows English.
 3. Commit and push. Everyone gets the new puzzle the next time they open the app online.
 
-The court is 20 by 10 metres, seen from above, with the net at x = 10 and your team on the left.
+The court is 20 by 10 metres, seen from above, with the net at x = 10 and your team at x 0 to 10. The app draws it upright, with your team at the bottom.
 
 | Field | Meaning |
 | --- | --- |
@@ -24,4 +24,14 @@ The court is 20 by 10 metres, seen from above, with the net at x = 10 and your t
 | `from` | Where your shot or movement starts. |
 | `options` | Three of `[label, x, y, reason]`, best answer first. The app shuffles them. |
 
-`index.html` is the source page. `docs/` is the built app that GitHub Pages serves. The Barlow fonts are under the SIL Open Font License.
+## Voice
+
+Every sentence is recorded once per language, and the recordings live in `docs/audio/`. `<lang>.json` maps each displayed sentence to `[recording, start second, length]`, and the recording is `<lang>-<recording>.mp3`. `build.py` lists anything not recorded.
+
+For a new puzzle, record its sentences, join them into a new file such as `en-p21.mp3`, and add the entries to `en.json`, and the same for each language. Until then the puzzle stays silent unless Listen is tapped, which uses the phone's own voice.
+
+The voice is Charlie on ElevenLabs (`IKne3meq5aSn9XLyUdCD`, model `eleven_multilingual_v2`). Record words shorter than about 18 letters inside a sentence of the same language, separated by `<break time="1.5s" />`, then cut them out. On their own they come out with an English accent.
+
+A recording is kept for offline use once it has been played online.
+
+`shots.json` holds the animated shot demos. `index.html` is the source page. `docs/` is the built app that GitHub Pages serves. The Barlow fonts are under the SIL Open Font License.

@@ -1,5 +1,5 @@
 // Network first, so new puzzles and fixes arrive on the next open; the saved copy covers bad or no signal.
-const C='padel-coach',FILES=['./','puzzles.json','tactics.json','lang/es.json','lang/pt.json','lang/it.json','lang/fr.json','lang/de.json','manifest.webmanifest','icon-192.png','fonts/fonts.css','fonts/barlow-latin-400-normal.woff2','fonts/barlow-latin-500-normal.woff2','fonts/barlow-latin-600-normal.woff2','fonts/barlow-semi-condensed-latin-600-normal.woff2','fonts/barlow-semi-condensed-latin-700-normal.woff2'];
+const C='padel-coach',FILES=['./','puzzles.json','tactics.json','shots.json','lang/es.json','lang/pt.json','lang/it.json','lang/fr.json','lang/de.json','manifest.webmanifest','icon-192.png','fonts/fonts.css','fonts/barlow-latin-400-normal.woff2','fonts/barlow-latin-500-normal.woff2','fonts/barlow-latin-600-normal.woff2','fonts/barlow-semi-condensed-latin-600-normal.woff2','fonts/barlow-semi-condensed-latin-700-normal.woff2'];
 addEventListener('install',e=>{skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)))});
 addEventListener('activate',e=>e.waitUntil(clients.claim()));
 addEventListener('fetch',e=>{
