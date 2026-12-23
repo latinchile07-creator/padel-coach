@@ -30,7 +30,7 @@ def strings(d):
 
 def spoken(d):
     """The English sentences the app reads aloud, each needing a recording in every language."""
-    out = ['A', 'B', 'C', 'Not the best choice. This one will come back.', 'Correct.', 'When to use it', 'Tips']
+    out = ['A', 'B', 'C', 'Not the best choice. This one will come back.', 'Correct.', 'When to use it', 'Tips', re.search(r'id="bnc"[^>]*>([^<]+)', (d / 'index.html').read_text())[1]]
     load = lambda f: json.loads((d / f).read_text())
     for x in load('tactics.json'): out += [x['name'], x['why'], *[s['text'] for s in x['steps']]]
     for x in load('puzzles.json'): out += [x['question'], *[y for o in x['options'] for y in (o[0], o[3])]]

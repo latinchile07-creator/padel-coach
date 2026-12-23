@@ -237,7 +237,7 @@ function shot(){const z=sh();if(!z)return;$('shot').value=z.id;$('demo').setAttr
  $('sinfo').innerHTML=`${H('When to use it')}${ul(z.when)}${H('When to choose something else')}<p>${esc(tr(z.avoid))}</p>${H('Tips')}${ul(z.tips)}${H('Common mistake')}<p>${esc(tr(z.mistake))}</p>`;
  frame();run2(on)}
 function openShot(id,go){mode='s';sid=id;picked=true;sT=calm?sh().hit:0;on=!calm;shot();puzzle();if(go)document.querySelector('.tabs').scrollIntoView();read()}
-const readS=()=>{const z=sh();return[tr(z.name),tr(z.what),tr('When to use it'),...z.when.map(x=>tr(x)),tr('Tips'),...z.tips.map(x=>tr(x))]};
+const readS=()=>{const z=sh();return[tr(z.name),tr(z.what),$('bnc').hidden?'':$('bnc').textContent,tr('When to use it'),...z.when.map(x=>tr(x)),tr('Tips'),...z.tips.map(x=>tr(x))]};
 // Voice: every sentence is recorded once, in one voice, so it sounds the same for everyone. audio/<lang>.json maps each displayed sentence to [recording, start, length] and each recording, audio/<lang>-<name>.mp3, holds the sentences of one tactic or one newer puzzle. A sentence with no recording is read by the device's own voice, but only when Listen is tapped.
 const SP=self.speechSynthesis,REG={en:'en-AU',es:'es-ES',pt:'pt-BR',it:'it-IT',fr:'fr-FR',de:'de-DE'};let talkOn=true,said=[];try{talkOn=localStorage.getItem('padel-voice')!=='off'}catch(e){}
 const canTalk=!!SP&&!!self.SpeechSynthesisUtterance;if(canTalk){SP.getVoices();addEventListener('pagehide',()=>SP.cancel());document.addEventListener('visibilitychange',()=>{if(document.hidden)SP.cancel()})}
