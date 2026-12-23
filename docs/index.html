@@ -134,7 +134,7 @@ function arrow(p,c,s,gap,dash){const n=p.length-1,[a,b]=[p[n-1],p[n]],L=Math.hyp
  for(let i=0;i<n;i++){const[u,v]=[q[i],q[i+1]],g=Math.atan2(v[1]-u[1],v[0]-u[0]);if(Math.hypot(v[0]-u[0],v[1]-u[1])>s*4)o+=head((u[0]+v[0])/2,(u[1]+v[1])/2,g,s,c);if(i===n-1)o+=head(v[0],v[1],g,s*1.15,c)}
  return o}
 function court(){
- if(mode==='t'){$('court').classList.add('film');return court2()}
+ if(mode==='s')return;if(mode==='t'){$('court').classList.add('film');return court2()}
  const pm=mode==='p',[p,b]=pm?[pz.p,pz.b]:[];$('court').classList.toggle('film',!pm);
  $('marks').innerHTML=pm?ord.map((o,i)=>{const[x,y]=XY(pz.o[o][1],pz.o[o][2]),show=ans>=0,line=show&&(!o||o===ans),c=!o&&show?'#dcf238':show&&o===ans?'#ff8a1f':'#fff';return(line?arrow([XY(...pz.h),[x,y]],c,.8,.95):'')+`<g data-pick="${i}"><circle cx="${x}" cy="${y}" r=".95" fill="transparent"/><circle cx="${x}" cy="${y}" r=".56" fill="${c}" stroke="#06193a" stroke-width=".12"/><text x="${x}" y="${y+.28}" text-anchor="middle" font-size=".82" font-weight="600" fill="#06193a" font-family="Barlow,sans-serif">${'ABC'[i]}</text></g>`}).join(''):'';
  $('players').childNodes.forEach((g,i)=>g.style.transform=`translate(${XY(p[i*2],p[i*2+1]).map(v=>v+'px').join()})`);
