@@ -38,4 +38,8 @@ A recording is kept for offline use once it has been played online.
 
 `tactics.json` steps play as one moving point. Each step has `players` and `ball` in the same metres as the puzzles, plus optional `arc` (0 to 1, how high the ball goes; 1 is a lob), `link` (the ball's path before the step's own shot) and `linkArc`.
 
+## Answers in motion
+
+Each puzzle can have a `play`: one list of beats per option, in the same order as `options`. A beat has `ball` (the points the ball goes through next, from where it is), `arc` (its height, 1 is a lob) and `to` (where players 0 to 3 run meanwhile: you, partner, opponents). The first beat can also have `in`, the number of points of the incoming ball to play; its runs then happen as that ball arrives. A puzzle can have `arc` for its incoming ball, and `start` for where the ball is when `ball` is null. Without `play`, the answer shows as arrows.
+
 `shots.json` holds the animated shot demos. `index.html` is the source page. `docs/` is the built app that GitHub Pages serves. The Barlow fonts are under the SIL Open Font License.

@@ -11,6 +11,11 @@ for p in json.loads((d / 'puzzles.json').read_text()):
     seen.add(i)
     assert p['skill'] in skills, f"{i}: unknown skill {p['skill']}"
     assert len(p['players']) == 8 and len(p['from']) == 2 and len(p['options']) == 3, f'{i}: wrong shape'
+    if 'play' in p:
+        assert len(p['play']) == 3 and all(p['play']), f'{i}: play needs beats for all three options'
+        for x in sum(p['play'], []):
+            v = x.get('ball', []) + sum(x.get('to', {}).values(), [])
+            assert len(v) % 2 == 0 and set(x.get('to', {})) <= set('0123') and all(0 <= n <= (10 if j % 2 else 20) for j, n in enumerate(v)), f'{i}: bad play'
     pts = [p['players'], p['ball'] or [], p['from'], *[o[1:3] for o in p['options']]]
     assert all(0 <= v <= (10 if n % 2 else 20) for a in pts for n, v in enumerate(a)), f'{i}: off the court'
 page, n = re.subn(r'<link rel="stylesheet" href="https://fonts[^>]*>', '''<meta name="theme-color" content="#0c4fb5"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Read the Glass">

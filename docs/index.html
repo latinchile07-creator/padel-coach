@@ -109,7 +109,7 @@ $('lang').innerHTML=Object.entries(LANGS).map(([k,v])=>`<option value="${k}">${v
 let T=[],P=[],Z=[];try{Z=(await data('shots.json')).filter(z=>z.pose?.length>1)}catch(e){}
 try{const[a,b]=await Promise.all([data('tactics.json'),data('puzzles.json')]);
  T=a.map(z=>({id:z.id,n:z.name,why:z.why,s:z.steps.map(x=>[x.players,x.ball,x.text,x]),c:z.cues,d:z.drill,g:z.aim}));
- P=b.filter(z=>T.some(t=>t.id===z.skill)&&z.options?.length===3).map(z=>({id:z.id,k:z.skill,d:z.level,q:z.question,p:z.players.map(Number),b:z.ball?.map(Number),h:z.from.map(Number),o:z.options,src:z.source}))}catch(e){P=[]}
+ P=b.filter(z=>T.some(t=>t.id===z.skill)&&z.options?.length===3).map(z=>({id:z.id,k:z.skill,d:z.level,q:z.question,p:z.players.map(Number),b:z.ball?.map(Number),h:z.from.map(Number),o:z.options,src:z.source,y:z.play?.length===3?z.play:null,u:z.arc,w:z.start}))}catch(e){P=[]}
 if(!P.length)$('call').textContent=tr('The puzzles did not load. Check your connection and open this again.');
 const by=id=>T.find(t=>t.id===id)||T[0];
 const app=!!self.PADEL_APP;let db=null,ready=false,failed=false,N=[],cfg={side:'right'},PR={},pc={streak:0},mode='p',pz=null,ord=[0,1,2],ans=-1,want=null,touched=false,mine=true,run=0,cur='',st=0,chat=[],picked=false,undo=null,busy=false,ok={};
@@ -134,13 +134,13 @@ function arrow(p,c,s,gap,dash){const n=p.length-1,[a,b]=[p[n-1],p[n]],L=Math.hyp
  for(let i=0;i<n;i++){const[u,v]=[q[i],q[i+1]],g=Math.atan2(v[1]-u[1],v[0]-u[0]);if(Math.hypot(v[0]-u[0],v[1]-u[1])>s*4)o+=head((u[0]+v[0])/2,(u[1]+v[1])/2,g,s,c);if(i===n-1)o+=head(v[0],v[1],g,s*1.15,c)}
  return o}
 function court(){
- if(mode==='s')return;if(mode==='t'){$('court').classList.add('film');return court2()}
+ if(mode==='s')return;if(mode==='p'&&q){$('court').classList.add('film');return court3()}if(mode==='t'){$('court').classList.add('film');return court2()}
  const pm=mode==='p',[p,b]=pm?[pz.p,pz.b]:[];$('court').classList.toggle('film',!pm);
  $('marks').innerHTML=pm?ord.map((o,i)=>{const[x,y]=XY(pz.o[o][1],pz.o[o][2]),show=ans>=0,line=show&&(!o||o===ans),c=!o&&show?'#dcf238':show&&o===ans?'#ff8a1f':'#fff';return(line?arrow([XY(...pz.h),[x,y]],c,.8,.95):'')+`<g data-pick="${i}"><circle cx="${x}" cy="${y}" r=".95" fill="transparent"/><circle cx="${x}" cy="${y}" r=".56" fill="${c}" stroke="#06193a" stroke-width=".12"/><text x="${x}" y="${y+.28}" text-anchor="middle" font-size=".82" font-weight="600" fill="#06193a" font-family="Barlow,sans-serif">${'ABC'[i]}</text></g>`}).join(''):'';
  $('players').childNodes.forEach((g,i)=>g.style.transform=`translate(${XY(p[i*2],p[i*2+1]).map(v=>v+'px').join()})`);
  const bp=[];if(b)for(let i=0;i<b.length;i+=2)bp.push(XY(b[i],b[i+1]));
  $('ball').setAttribute('opacity',pm&&ans>=0?.4:1);$('ball').innerHTML=b?arrow(bp,'#dcf238',.8,.95,'.4 .25')+`<circle cx="${bp[0][0]}" cy="${bp[0][1]}" r=".27" fill="#dcf238" stroke="#06193a" stroke-width=".07"/>`:'';
- if(pm){$('step').textContent=ans<0?(b?tr('The dashed line is the ball coming to this position.')+' ':'')+tr('Tap A, B or C on the court or in the list.'):ans?tr('Not the best choice. This one will come back.'):tr('Correct.');return}
+ if(pm){$('step').textContent=ans<0?(b?tr('The dashed line is the ball coming to this position.')+' ':'')+tr('Tap A, B or C on the court or in the list.'):ans?tr('Not the best choice. This one will come back.')+more():tr('Correct.')+more();return}
 }
 // Tactics play as one moving sequence. film() turns the steps into a timeline: the ball runs along each step's path, gets from one step to the next (a link path in tactics.json, or straight there), and players reach each step's positions as that step's ball is struck. Opponents react only once your side has hit it. arc marks a lob.
 const gapOf=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),ptsOf=a=>{const o=[];for(let i=0;i<(a||[]).length;i+=2)o.push([a[i],a[i+1]]);return o};
@@ -161,14 +161,42 @@ function court2(){const F=film(),s=F.s[st],n=F.s.length,t=Math.min(mT,s.end-.001
  $('ball').setAttribute('opacity',1);$('ball').innerHTML=(s.b?`<g opacity=".5">${arrow(ptsOf(s.b).map(q=>XY(...q)),'#dcf238',.8,.95,'.4 .25')}</g>`:'')+`<ellipse cx="${x+.1+h*.5}" cy="${y+.14+h*.7}" rx="${R*.9}" ry="${R*.8}" fill="#06193a" opacity="${.45-h*.2}"/><circle cx="${x}" cy="${y}" r="${R}" fill="#dcf238" stroke="#06193a" stroke-width=".08"/>`;
  const over=st===n-1&&mT>=s.end-.01;$('step').textContent=tr(s.txt);$('count').textContent=tr('Step {i} of {n}',{i:st+1,n});$('prev').disabled=!st;$('next').disabled=st===n-1;
  $('tplay').textContent=mOn?tr('Pause'):over?tr('Replay'):tr('Play');$('tslow').setAttribute('aria-pressed',mSlow)}
-function mTick(now){mLoop=0;if(!mOn||mode!=='t')return;const F=film(),s=F.s[st],d=Math.min(.05,(now-mLast)/1000);mLast=now;mT+=d*(mSlow?.5:1);
+function mTick(now){mLoop=0;if(!mOn||mode!=='t')return;const F=film(),s=F.s[st],d=Math.min(.05,Math.max(0,now-mLast)/1000);mLast=now;mT+=d*(mSlow?.5:1);
  if(mT>=s.end){if(talking&&(mWait+=d)<6)mT=s.end;else if(mOne||st===F.s.length-1){mT=s.end;mOn=mOne=false}else{st++;mWait=0;say([tr(F.s[st].txt)])}}
  court2();if(mOn)mLoop=requestAnimationFrame(mTick)}
 function mRun(v){mOn=v;if(v&&!mLoop){mLast=performance.now();mLoop=requestAnimationFrame(mTick)}if(mode==='t')court2()}
 // Start at a step and play on, or play that step alone. With reduced motion, each step is a still picture as its ball is struck.
 function playT(i,one){const F=film();st=i;mWait=0;mOne=!!one;mT=calm?F.s[i].strike:F.s[i].from;mRun(!calm);say([tr(F.s[i].txt)])}
 function pauseT(){if(mOn){hush();return mRun(false)}const F=film(),n=F.s.length;if(mT<F.s[st].end-.01&&!calm){mOne=false;return mRun(true)}playT(st<n-1?st+1:0)}
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&mOn)mRun(false)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(mOn)mRun(false);if(qOn)qRun(false)}});
+// After an answer, the point is played out: your pick, then the best one. Each option in puzzles.json has a play, a list of beats: ball (where it goes next), arc (its height, 1 is a lob), to (where players 0-3 run meanwhile) and, on the first beat, in (how many points of the incoming ball to play; those runs then happen as it arrives).
+let q=null,qOn=false,qLoop=0,qLast=0;
+const more=()=>pz.y&&!calm?' '+tr('Tap A, B or C to see how each one plays out.'):'';
+function scene(o){const S={o,seg:[],mv:[],end:0},b=ptsOf(pz.b);let now=0,at=b[0]||pz.w||pz.h,pos=[...pz.p];
+ const beat=(path,to,h)=>{const nx=[...pos];for(const k in to||{})[nx[k*2],nx[k*2+1]]=to[k];const raw=[];for(let j=0;j<path.length-1;j++){const v=h&&!j;raw.push([path[j],path[j+1],Math.max(.4,gapOf(path[j],path[j+1])/(v?5.5:8)),v?h:.2])}
+  if(!raw.length)raw.push([at,at,.5,0]);const N=raw.reduce((a,r)=>a+r[2],0),run=Math.max(...[0,1,2,3].map(i=>gapOf([pos[i*2],pos[i*2+1]],[nx[i*2],nx[i*2+1]])/4)),k=Math.min(2,Math.max(1,run/N)),D=Math.max(N*k,run);
+  S.mv.push([now,now+D,pos,nx]);let u=now;for(const[a,c,d,g]of raw){S.seg.push([u,u+=d*k,a,c,g]);at=c}if(D>N*k+.01)S.seg.push([u,now+D,at,at,0]);pos=nx;now+=D};
+ // An opponent who hit the ball from further back starts there and runs in.
+ const o2=[2,3].map(i=>gapOf(at,[pos[i*2],pos[i*2+1]])),far=o2[0]<o2[1]?2:3;let first=null;if(at[0]>10&&o2[far-2]>1.2){first={[far]:[pos[far*2],pos[far*2+1]]};[pos[far*2],pos[far*2+1]]=[at[0]+.3,at[1]]}
+ S.seg.push([0,.5,at,at,0]);S.mv.push([0,.5,pos,pos]);now=.5;
+ pz.y[o].forEach((x,i)=>{if(!i&&(b.length||x.in))beat(b.slice(0,x.in||99),{...first,...x.in?x.to:null},pz.u);if(x.ball)beat([at,...ptsOf(x.ball)],x.in?null:x.to,x.arc)});
+ S.end=now+.9;S.seg.push([now,S.end,at,at,0]);return S}
+const bar=()=>{$('tplay').textContent=qOn?tr('Pause'):q?tr('Play'):tr('Replay');$('tslow').setAttribute('aria-pressed',mSlow)};
+function court3(){const S=q.L[q.i],t=q.t,m=S.mv.findLast(m=>t>=m[0]),w=Math.min(1,(t-m[0])/(m[1]-m[0])),e=w*w*(3-2*w),o=S.o,c=o?'#ff8a1f':'#dcf238',[tx,ty]=XY(pz.o[o][1],pz.o[o][2]),l='ABC'[ord.indexOf(o)];
+ $('marks').innerHTML=`<g opacity=".55">${arrow([XY(...pz.h),[tx,ty]],c,.8,.95)}<circle cx="${tx}" cy="${ty}" r=".56" fill="${c}" stroke="#06193a" stroke-width=".12"/><text x="${tx}" y="${ty+.28}" text-anchor="middle" font-size=".82" font-weight="600" fill="#06193a" font-family="Barlow,sans-serif">${l}</text></g>`;
+ $('players').childNodes.forEach((g,j)=>{const v=k=>m[2][k]+(m[3][k]-m[2][k])*e;g.style.transform=`translate(${XY(v(j*2),v(j*2+1)).map(v=>v+'px').join()})`});
+ const g=S.seg.find(g=>t<g[1])||S.seg.at(-1),f=Math.min(1,Math.max(0,(t-g[0])/(g[1]-g[0]))),[x,y]=XY(g[2][0]+(g[3][0]-g[2][0])*f,g[2][1]+(g[3][1]-g[2][1])*f),h=g[4]*4*f*(1-f),R=.3*(1+h);
+ $('ball').setAttribute('opacity',1);$('ball').innerHTML=`<ellipse cx="${x+.1+h*.5}" cy="${y+.14+h*.7}" rx="${R*.9}" ry="${R*.8}" fill="#06193a" opacity="${.45-h*.2}"/><circle cx="${x}" cy="${y}" r="${R}" fill="#dcf238" stroke="#06193a" stroke-width=".08"/>`;
+ $('step').textContent=l+'. '+tr(pz.o[o][0])}
+function qTick(now){qLoop=0;if(!qOn||!q)return;const S=q.L[q.i],d=Math.min(.05,Math.max(0,now-qLast)/1000);qLast=now;q.t+=d*(mSlow?.5:1);
+ if(q.t>=S.end){q.t=S.end;if(!(talking&&(q.w+=d)<9)){if(q.i<q.L.length-1){q.i++;q.t=q.w=0;say(q.say[q.i])}else{stopQ();bar();return court()}}}
+ court3();qLoop=requestAnimationFrame(qTick)}
+function qRun(v){qOn=v;if(v&&!qLoop){qLast=performance.now();qLoop=requestAnimationFrame(qTick)}bar();court()}
+function stopQ(){q=null;qOn=false}
+function playQ(l,say1){const all=ans?[[tr('Not the best choice. This one will come back.'),tr(pz.o[ans][3])],['ABC'[ord.indexOf(0)],tr(pz.o[0][0]),tr(pz.o[0][3])]]:[[tr('Correct.'),tr(pz.o[0][3])]];
+ q={L:(l||(ans?[ans,0]:[0])).map(scene),i:0,t:0,w:0,say:say1||all};qRun(true);$('court').scrollIntoView({block:'nearest',behavior:'smooth'});say(q.say[0])}
+function pauseQ(){if(qOn){hush();qRun(false)}else if(q)qRun(true);else playQ()}
+
 function tactic(){
  const t=by(cur);$('tac').value=t.id;
  $('info').innerHTML=`<p>${esc(tr(t.why))}</p><h3 style="margin-top:14px">${esc(tr('Think about'))}</h3><ul>${t.c.map(c=>`<li>${esc(tr(c))}</li>`).join('')}</ul><h3>${esc(tr('Drill'))}</h3><p>${esc(tr(t.d))}</p><h3>${esc(tr('Aim'))}</h3><p>${esc(tr(t.g))}</p>`;
@@ -249,15 +277,15 @@ const pick1=()=>{if(want){const x=want;want=null;return x}const l=P.filter(p=>p!
 // Feedback goes out as a message the player sends; nothing is stored. It is written in English so the owner can read it, with the player's own words added.
 const report=()=>{const w=$('fbt').value.trim();return`Read the Glass, puzzle ${pz.id}\n"${pz.q}"\n${ans<0?'Not answered yet':'I picked: '+pz.o[ans][0]}\nLanguage: ${LANGS[lang]}${w?'\nWhat is wrong: '+w:''}`};
 const fbLink=()=>$('fbw').href='https://wa.me/?text='+encodeURIComponent(report()),fbShow=v=>{$('fb').hidden=!v;$('fbo').setAttribute('aria-expanded',v);if(v)fbLink()};
-function newPz(){pz=pick1();warm();ans=-1;$('fbt').value='';fbShow(false);ord=[0,1,2].map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);puzzle()}
-function puzzle(){const pm=mode==='p',tm=mode==='t',sm=mode==='s';for(const[i,v]of[['pz',pm],['pq',pm],['pstat',pm],['tp',tm],['stepper',tm],['sp',sm],['sd',sm],['step',!sm]])$(i).hidden=!v;$('m-p').setAttribute('aria-pressed',pm);$('m-t').setAttribute('aria-pressed',tm);$('m-s').setAttribute('aria-pressed',sm);$('m-s').hidden=!Z.length;$('court').toggleAttribute('hidden',sm);document.querySelector('.hero').classList.toggle('up',!sm);document.querySelector('.hero').classList.toggle('pm',pm);const vd=sm?[tr(sh().name),tr(sh().what)]:verdict();$('call').textContent=vd[0];$('why').textContent=vd[1];if(sm)return;
+function newPz(){stopQ();pz=pick1();warm();ans=-1;$('fbt').value='';fbShow(false);ord=[0,1,2].map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);puzzle()}
+function puzzle(){const pm=mode==='p',tm=mode==='t',sm=mode==='s',can=pm&&ans>=0&&!!pz.y&&!calm;if(!pm)stopQ();for(const[i,v]of[['pz',pm],['pq',pm],['pstat',pm],['tp',tm],['stepper',tm||can],['count',tm],['prev',tm],['next',tm],['sp',sm],['sd',sm],['step',!sm]])$(i).hidden=!v;$('m-p').setAttribute('aria-pressed',pm);$('m-t').setAttribute('aria-pressed',tm);$('m-s').setAttribute('aria-pressed',sm);$('m-s').hidden=!Z.length;$('court').toggleAttribute('hidden',sm);document.querySelector('.hero').classList.toggle('up',!sm);document.querySelector('.hero').classList.toggle('pm',pm);const vd=sm?[tr(sh().name),tr(sh().what)]:verdict();$('call').textContent=vd[0];$('why').textContent=vd[1];if(sm)return;
  $('pstat').textContent=ready?tr('{k} of {n} solved. {s} in a row.',{k:P.filter(isOk).length,n:P.length,s:pc.streak}):'';
- if(!pm)return court();
- $('pq').textContent=tr(pz.q);$('opts').innerHTML=ord.map((o,i)=>`<button type="button" data-pick="${i}"${ans>=0?' disabled':''} class="${ans<0?'':!o?'good':o===ans?'bad':''}"><b>${'ABC'[i]}</b><span>${esc(tr(pz.o[o][0]))}</span>${ans>=0?`<small>${esc(tr(pz.o[o][3]))}</small>`:''}</button>`).join('');
+ if(!pm)return court();bar();
+ $('pq').textContent=tr(pz.q);$('opts').innerHTML=ord.map((o,i)=>`<button type="button" data-pick="${i}"${ans>=0&&!can?' disabled':''} class="${ans<0?'':!o?'good':o===ans?'bad':''}"><b>${'ABC'[i]}</b><span>${esc(tr(pz.o[o][0]))}</span>${ans>=0?`<small>${esc(tr(pz.o[o][3]))}</small>`:''}</button>`).join('');
  $('after').hidden=ans<0;const s=ans<0?null:pz.src;$('src').hidden=!s;if(s)$('src').innerHTML=`<b>${esc(tr('From a real match'))}</b><br>${esc(tr(s.match))}<br>${esc(s.players)}<br>${/^https:\/\/www\.youtube\.com\//.test(s.url)?`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(tr('Watch the point on YouTube'))}</a> (${esc(s.video)})`:''}<small>${esc(tr(N0))}</small>`;court()}
-async function pick(i){if(ans>=0||mode!=='p')return;ans=ord[i];const w=ans===0?1:0,o=PR[pz.id],op=pc;
+async function pick(i){if(mode!=='p')return;if(ans>=0){if(pz.y&&!calm)playQ([ord[i]],[[tr(pz.o[ord[i]][3])]]);return}ans=ord[i];const w=ans===0?1:0,o=PR[pz.id],op=pc;
  const pid=pz.id;if(ready){PR[pid]={tries:(o?.tries||0)+1,right:(o?.right||0)+w,ok:w,at:Date.now()};pc={streak:w?pc.streak+1:0}}
- read();draw();$('pnext').focus({preventScroll:true});if(ready){const np=pc,na=PR[pid],[a,b]=await Promise.all([put('puzzles/'+pid,na),put('settings/puzzle',np)]);if(a)PR[pid]=na;if(b)pc=np;if(!a)o?PR[pid]=o:delete PR[pid];if(!b)pc=op;if(!a||!b)draw()}}
+ draw();if(pz.y&&!calm)playQ();else read();$('pnext').focus({preventScroll:true});if(ready){const np=pc,na=PR[pid],[a,b]=await Promise.all([put('puzzles/'+pid,na),put('settings/puzzle',np)]);if(a)PR[pid]=na;if(b)pc=np;if(!a)o?PR[pid]=o:delete PR[pid];if(!b)pc=op;if(!a||!b)draw()}}
 const go=p=>{touched=true;want=p;mode='p';newPz();document.querySelector('.tabs').scrollIntoView();read()};
 const setMode=m=>{mode=m;if(m==='p'&&ans>=0)newPz();else if(m==='p')puzzle();else{tactic();puzzle()}if(m==='t'){picked=true;playT(0)}else read()};
 function open(id,go){mode='t';cur=id;st=0;picked=true;tactic();puzzle();if(go)document.querySelector('.tabs').scrollIntoView();playT(0)}
@@ -284,7 +312,7 @@ $('hear').onclick=()=>talking?hush():read(true);$('mute').onclick=()=>{talkOn=!t
 $('lang').onchange=async e=>{hush();const l=e.target.value;if(!await useLang(l)){e.target.value=lang;return toast(tr('That language did not load. Check your connection and try again.'))}try{localStorage.setItem('padel-lang',l)}catch(x){}words();draw();talk()};
 $('fbo').onclick=()=>fbShow($('fb').hidden);$('fbt').oninput=$('fbw').onpointerdown=$('fbw').onfocus=fbLink;$('fbc').onclick=async()=>{const t=report();try{await navigator.clipboard.writeText(t);toast(tr('Message copied. Paste it to the person who shared this app with you.'))}catch(e){$('fbt').value=t;$('fbt').select();toast(tr('Select the text and copy it'))}};
 $('m-p').onclick=()=>setMode('p');$('m-t').onclick=()=>setMode('t');$('m-s').onclick=()=>openShot(sid);$('shot').onchange=e=>openShot(e.target.value);$('play').onclick=$('demo').onclick=()=>{if(!on&&sT>=sh().dur)sT=0;run2(!on)};$('slow').onclick=()=>{slow=!slow;$('slow').setAttribute('aria-pressed',slow);if(!on)run2(true)};$('tech').onclick=()=>openShot(Z.find(z=>z.tactic===cur).id,1);$('match').onclick=()=>open(sh().tactic,1);$('pnext').onclick=()=>{newPz();read();$('opts').querySelector('button').focus({preventScroll:true})};$('plearn').onclick=()=>open(pz.k,1);$('marks').onclick=e=>{const g=e.target.closest('[data-pick]');if(g)pick(+g.dataset.pick)};
-$('tac').onchange=e=>open(e.target.value);$('next').onclick=()=>playT(Math.min(st+1,by(cur).s.length-1),true);$('prev').onclick=()=>playT(Math.max(0,st-1),true);$('tplay').onclick=pauseT;$('tslow').onclick=()=>{mSlow=!mSlow;court()};
+$('tac').onchange=e=>open(e.target.value);$('next').onclick=()=>playT(Math.min(st+1,by(cur).s.length-1),true);$('prev').onclick=()=>playT(Math.max(0,st-1),true);$('tplay').onclick=()=>mode==='p'?pauseQ():pauseT();$('tslow').onclick=()=>{mSlow=!mSlow;court();if(mode==='p')bar()};
 $('train').onclick=()=>{const l=of(cur);go(l.find(isNo)||l.find(p=>!PR[p.id])||l[0])};
 $('wipe').onclick=async()=>{const old={...PR},os=pc;for(const id in old)if(!await put('puzzles/'+id))return;await put('settings/puzzle',{streak:0});toast(tr('Progress cleared'),async()=>{for(const id in old)await put('puzzles/'+id,strip({id,...old[id]}));await put('settings/puzzle',os)})};
 $('s-side').onchange=e=>setCfg({side:e.target.value});
