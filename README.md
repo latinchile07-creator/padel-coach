@@ -34,4 +34,8 @@ The voice is Charlie on ElevenLabs (`IKne3meq5aSn9XLyUdCD`, model `eleven_multil
 
 A recording is kept for offline use once it has been played online.
 
+## Tactics in motion
+
+`tactics.json` steps play as one moving point. Each step has `players` and `ball` in the same metres as the puzzles, plus optional `arc` (0 to 1, how high the ball goes; 1 is a lob), `link` (the ball's path before the step's own shot) and `linkArc`.
+
 `shots.json` holds the animated shot demos. `index.html` is the source page. `docs/` is the built app that GitHub Pages serves. The Barlow fonts are under the SIL Open Font License.

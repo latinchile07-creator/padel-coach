@@ -22,14 +22,14 @@ h1{font-size:clamp(32px,4.4vw,50px)}h2{font-size:32px}h3{font-size:21px}p{margin
 .hero{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:28px;align-items:start}
 svg{display:block;width:100%;height:auto}
 #court{height:clamp(400px,64vh,700px);width:auto;aspect-ratio:11.2/21.2;max-width:100%;margin:0 auto}#pq{margin-bottom:14px}.hero.up{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
-.pl{transition:transform .7s ease}
+.pl{transition:transform .7s ease}.film .pl{transition:none}
 .step{min-height:3.1em;font-size:17px;margin:12px 0}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .tabs{margin-bottom:16px}#hear{margin-left:auto}.tabs button[aria-pressed=false]{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px #fff}
 #opts{display:grid;gap:10px;margin:16px 0}#opts button{display:grid;grid-template-columns:28px minmax(0,1fr);text-align:left;background:var(--navy);color:#fff;padding:10px 14px;opacity:1}
 #opts button b{color:var(--ball)}#opts button.good{background:var(--ball);color:var(--navy)}#opts button.good b{color:inherit}#opts button.bad{box-shadow:inset 0 0 0 3px #ff8a1f}
 #opts small{grid-column:2;color:inherit;font-weight:400;font-size:15px}#marks g{cursor:pointer}[hidden]{display:none!important}
-.ph{display:grid;gap:8px;list-style:none;padding:0!important;margin:12px 0!important}.top .ph button{width:100%;text-align:left;background:var(--navy);color:#fff;font-weight:500}.top .ph button[aria-current=true]{background:var(--ball);color:var(--navy);font-weight:600}.top #slow[aria-pressed=true]{background:#fff;color:var(--navy)}
+.ph{display:grid;gap:8px;list-style:none;padding:0!important;margin:12px 0!important}.top .ph button{width:100%;text-align:left;background:var(--navy);color:#fff;font-weight:500}.top .ph button[aria-current=true]{background:var(--ball);color:var(--navy);font-weight:600}.top #slow[aria-pressed=true],.top #tslow[aria-pressed=true]{background:#fff;color:var(--navy)}
 .top #fbo{background:none;color:#fff;padding:8px 0;font-weight:400;text-decoration:underline;text-underline-offset:4px}#fb textarea{background:var(--navy);border-color:#fff8;color:#fff}#fbw{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border-radius:6px;background:var(--ball);color:var(--navy);font-weight:600;text-decoration:none}
 #src{margin-top:18px;padding-top:14px;border-top:1px solid #fff5;font-size:15px}#src a{display:inline-block;padding:10px 0;color:var(--ball);text-underline-offset:4px}#src small{display:block;color:inherit}
 #sinfo h3{margin-top:16px}#sinfo h3:first-child{margin-top:0}#sinfo h3+p{margin:6px 0 0}#demo{border-radius:6px;cursor:pointer}
@@ -75,7 +75,7 @@ small,.soft{font-size:14px;color:var(--soft)}
 </g><g id="players"></g><g id="ball"></g><g id="marks"></g></svg>
 <div id="sd" hidden><label for="shot" style="margin-bottom:14px">Shot<select id="shot"></select></label><svg id="demo" viewBox="0 0 560 330" role="img"></svg><div class="row" style="margin-top:12px"><button type="button" id="play">Pause</button><button type="button" class="q" id="slow" aria-pressed="false">Slow motion</button><span>Tap a step to stop there.</span></div><ol class="ph" id="phases"></ol><p style="font-size:14px">Right-hander seen from the side. Distances are shortened.</p></div>
 <p class="step" id="step" aria-live="polite"></p>
-<div class="row" id="stepper"><button id="next" type="button">Next step</button><button id="prev" class="q" type="button">Back</button><span id="count"></span></div></div>
+<div class="row" id="stepper"><button id="tplay" type="button">Play</button><button id="tslow" class="q" type="button" aria-pressed="false">Slow motion</button><span id="count"></span><button id="prev" class="q" type="button">Back</button><button id="next" class="q" type="button">Next step</button></div></div>
 <div id="pz"><div id="opts"></div><div class="row" id="after" hidden><button type="button" id="pnext">Next puzzle</button><button type="button" class="q" id="plearn">Show me the tactic</button></div><div id="src" hidden></div><p id="pstat" style="margin-top:14px"></p><button type="button" id="fbo" aria-expanded="false" aria-controls="fb">Something wrong with this puzzle?</button><div id="fb" hidden><label for="fbt">What is wrong? (optional)<textarea id="fbt" rows="2" maxlength="500"></textarea></label><div class="row" style="margin-top:10px"><a id="fbw" target="_blank" rel="noopener" href="https://wa.me/">Send on WhatsApp</a><button type="button" class="q" id="fbc">Copy message</button></div><p style="font-size:14px;margin-top:8px">Send it to the person who shared this app with you. The puzzle number is included.</p></div></div>
 <div id="tp"><label for="tac">Tactic<select id="tac"></select></label><div id="info" style="margin-top:16px"></div>
 <div class="row"><button id="train" type="button">Practise this tactic</button><button id="tech" class="q" type="button">See the technique</button></div></div>
@@ -106,7 +106,7 @@ $('lang').innerHTML=Object.entries(LANGS).map(([k,v])=>`<option value="${k}">${v
 // Puzzles live in puzzles.json: players' positions, the incoming ball, where the chosen line starts, and three options as [label, x, y, reason] with the best one first. Never reuse or change an id: people's progress is stored against it.
 let T=[],P=[],Z=[];try{Z=(await data('shots.json')).filter(z=>z.pose?.length>1)}catch(e){}
 try{const[a,b]=await Promise.all([data('tactics.json'),data('puzzles.json')]);
- T=a.map(z=>({id:z.id,n:z.name,why:z.why,s:z.steps.map(x=>[x.players,x.ball,x.text]),c:z.cues,d:z.drill,g:z.aim}));
+ T=a.map(z=>({id:z.id,n:z.name,why:z.why,s:z.steps.map(x=>[x.players,x.ball,x.text,x]),c:z.cues,d:z.drill,g:z.aim}));
  P=b.filter(z=>T.some(t=>t.id===z.skill)&&z.options?.length===3).map(z=>({id:z.id,k:z.skill,d:z.level,q:z.question,p:z.players.map(Number),b:z.ball?.map(Number),h:z.from.map(Number),o:z.options,src:z.source}))}catch(e){P=[]}
 if(!P.length)$('call').textContent=tr('The puzzles did not load. Check your connection and open this again.');
 const by=id=>T.find(t=>t.id===id)||T[0];
@@ -132,14 +132,41 @@ function arrow(p,c,s,gap,dash){const n=p.length-1,[a,b]=[p[n-1],p[n]],L=Math.hyp
  for(let i=0;i<n;i++){const[u,v]=[q[i],q[i+1]],g=Math.atan2(v[1]-u[1],v[0]-u[0]);if(Math.hypot(v[0]-u[0],v[1]-u[1])>s*4)o+=head((u[0]+v[0])/2,(u[1]+v[1])/2,g,s,c);if(i===n-1)o+=head(v[0],v[1],g,s*1.15,c)}
  return o}
 function court(){
- const pm=mode==='p',t=by(cur),[p,b,txt]=pm?[pz.p,pz.b,'']:t.s[st];
+ if(mode==='t'){$('court').classList.add('film');return court2()}
+ const pm=mode==='p',[p,b]=pm?[pz.p,pz.b]:[];$('court').classList.toggle('film',!pm);
  $('marks').innerHTML=pm?ord.map((o,i)=>{const[x,y]=XY(pz.o[o][1],pz.o[o][2]),show=ans>=0,line=show&&(!o||o===ans),c=!o&&show?'#dcf238':show&&o===ans?'#ff8a1f':'#fff';return(line?arrow([XY(...pz.h),[x,y]],c,.8,.95):'')+`<g data-pick="${i}"><circle cx="${x}" cy="${y}" r=".95" fill="transparent"/><circle cx="${x}" cy="${y}" r=".56" fill="${c}" stroke="#06193a" stroke-width=".12"/><text x="${x}" y="${y+.28}" text-anchor="middle" font-size=".82" font-weight="600" fill="#06193a" font-family="Barlow,sans-serif">${'ABC'[i]}</text></g>`}).join(''):'';
  $('players').childNodes.forEach((g,i)=>g.style.transform=`translate(${XY(p[i*2],p[i*2+1]).map(v=>v+'px').join()})`);
  const bp=[];if(b)for(let i=0;i<b.length;i+=2)bp.push(XY(b[i],b[i+1]));
  $('ball').setAttribute('opacity',pm&&ans>=0?.4:1);$('ball').innerHTML=b?arrow(bp,'#dcf238',.8,.95,'.4 .25')+`<circle cx="${bp[0][0]}" cy="${bp[0][1]}" r=".27" fill="#dcf238" stroke="#06193a" stroke-width=".07"/>`:'';
  if(pm){$('step').textContent=ans<0?(b?tr('The dashed line is the ball coming to this position.')+' ':'')+tr('Tap A, B or C on the court or in the list.'):ans?tr('Not the best choice. This one will come back.'):tr('Correct.');return}
- $('step').textContent=tr(txt);$('count').textContent=tr('Step {i} of {n}',{i:st+1,n:t.s.length});$('prev').disabled=!st;$('next').textContent=st===t.s.length-1?tr('Replay'):tr('Next step');
 }
+// Tactics play as one moving sequence. film() turns the steps into a timeline: the ball runs along each step's path, gets from one step to the next (a link path in tactics.json, or straight there), and players reach each step's positions as that step's ball is struck. Opponents react only once your side has hit it. arc marks a lob.
+const gapOf=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),ptsOf=a=>{const o=[];for(let i=0;i<(a||[]).length;i+=2)o.push([a[i],a[i+1]]);return o};
+let mv=null,mT=0,mOn=false,mOne=false,mSlow=false,mLoop=0,mLast=0,mWait=0;
+function film(){const t=by(cur),key=cur+lang;if(mv?.key===key)return mv;const same=mv?.key.slice(0,-2)===cur,F={key,seg:[],s:[],k:[],o:[]};let at=null,now=0;
+ t.s.forEach(([pl,b,txt,x],i)=>{const raw=[],run=(q,h)=>{for(let j=0;j<q.length-1;j++)raw.push([q[j],q[j+1],Math.max(.4,gapOf(q[j],q[j+1])/(h&&!j?5.5:8)),h&&!j?h:.2])},sum=()=>raw.reduce((a,r)=>a+r[2],0),p=ptsOf(b);
+  if(!i&&p.length)raw.push([p[0],p[0],.6,0]);if(x.link)run(ptsOf(x.link),x.linkArc);else if(p.length&&at&&gapOf(at,p[0])>.8)run([at,p[0]]);
+  const pre=sum();if(p.length)run(p,x.arc);if(!raw.length)raw.push([at,at,1.5,0]);
+  const N=sum(),need=Math.max(N,tr(txt).length/15+.8),k=Math.min(1.5,need/N),go=now+N*k,end=now+need;let u=now;
+  for(const[a,c,d,h]of raw){F.seg.push([u,u+=d*k,a,c,h]);at=c}
+  if(end>go)F.seg.push([go,end,at,at,0]);
+  const strike=p.length?now+pre*k:i<t.s.length-1?now:go,prev=F.s[i-1];
+  const K=[p.length&&!pre&&prev?prev.go:strike,strike,pl];F.k.push(K);if(i&&p.length&&p[0][0]<10){F.o.at(-1)[1]=Math.max(F.o.at(-1)[1],strike);const w=strike+(go-strike)*.8;F.o.push([w,w,pl])}else F.o.push([...K]);F.s.push({from:now,go,end,strike,b,txt});now=end});
+ mT=same?F.s[st].from:0;return mv=F}
+function court2(){const F=film(),s=F.s[st],n=F.s.length,t=Math.min(mT,s.end-.001),at=K=>{let i=K.findLastIndex(k=>t>=k[1]);const A=K[Math.max(i,0)],B=K[Math.min(i+1,n-1)],w=B[0]>A[1]?Math.min(1,Math.max(0,(t-A[1])/(B[0]-A[1]))):t<B[0]?0:1,e=w*w*(3-2*w);return q=>A[2][q]+(B[2][q]-A[2][q])*e},us=at(F.k),them=at(F.o);
+ $('marks').innerHTML='';$('players').childNodes.forEach((g,j)=>{const m=j<2?us:them;g.style.transform=`translate(${XY(m(j*2),m(j*2+1)).map(v=>v+'px').join()})`});
+ const g=F.seg.find(g=>t<g[1])||F.seg.at(-1),f=Math.max(0,(t-g[0])/(g[1]-g[0])),[x,y]=XY(g[2][0]+(g[3][0]-g[2][0])*f,g[2][1]+(g[3][1]-g[2][1])*f),h=g[4]*4*f*(1-f),R=.3*(1+h);
+ $('ball').setAttribute('opacity',1);$('ball').innerHTML=(s.b?`<g opacity=".5">${arrow(ptsOf(s.b).map(q=>XY(...q)),'#dcf238',.8,.95,'.4 .25')}</g>`:'')+`<ellipse cx="${x+.1+h*.5}" cy="${y+.14+h*.7}" rx="${R*.9}" ry="${R*.8}" fill="#06193a" opacity="${.45-h*.2}"/><circle cx="${x}" cy="${y}" r="${R}" fill="#dcf238" stroke="#06193a" stroke-width=".08"/>`;
+ const over=st===n-1&&mT>=s.end-.01;$('step').textContent=tr(s.txt);$('count').textContent=tr('Step {i} of {n}',{i:st+1,n});$('prev').disabled=!st;$('next').disabled=st===n-1;
+ $('tplay').textContent=mOn?tr('Pause'):over?tr('Replay'):tr('Play');$('tslow').setAttribute('aria-pressed',mSlow)}
+function mTick(now){mLoop=0;if(!mOn||mode!=='t')return;const F=film(),s=F.s[st],d=Math.min(.05,(now-mLast)/1000);mLast=now;mT+=d*(mSlow?.5:1);
+ if(mT>=s.end){if(talking&&(mWait+=d)<6)mT=s.end;else if(mOne||st===F.s.length-1){mT=s.end;mOn=mOne=false}else{st++;mWait=0;say([tr(F.s[st].txt)])}}
+ court2();if(mOn)mLoop=requestAnimationFrame(mTick)}
+function mRun(v){mOn=v;if(v&&!mLoop){mLast=performance.now();mLoop=requestAnimationFrame(mTick)}if(mode==='t')court2()}
+// Start at a step and play on, or play that step alone. With reduced motion, each step is a still picture as its ball is struck.
+function playT(i,one){const F=film();st=i;mWait=0;mOne=!!one;mT=calm?F.s[i].strike:F.s[i].from;mRun(!calm);say([tr(F.s[i].txt)])}
+function pauseT(){if(mOn){hush();return mRun(false)}const F=film(),n=F.s.length;if(mT<F.s[st].end-.01&&!calm){mOne=false;return mRun(true)}playT(st<n-1?st+1:0)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&mOn)mRun(false)});
 function tactic(){
  const t=by(cur);$('tac').value=t.id;
  $('info').innerHTML=`<p>${esc(tr(t.why))}</p><h3 style="margin-top:14px">${esc(tr('Think about'))}</h3><ul>${t.c.map(c=>`<li>${esc(tr(c))}</li>`).join('')}</ul><h3>${esc(tr('Drill'))}</h3><p>${esc(tr(t.d))}</p><h3>${esc(tr('Aim'))}</h3><p>${esc(tr(t.g))}</p>`;
@@ -230,8 +257,8 @@ async function pick(i){if(ans>=0||mode!=='p')return;ans=ord[i];const w=ans===0?1
  const pid=pz.id;if(ready){PR[pid]={tries:(o?.tries||0)+1,right:(o?.right||0)+w,ok:w,at:Date.now()};pc={streak:w?pc.streak+1:0}}
  read();draw();$('pnext').focus({preventScroll:true});if(ready){const np=pc,na=PR[pid],[a,b]=await Promise.all([put('puzzles/'+pid,na),put('settings/puzzle',np)]);if(a)PR[pid]=na;if(b)pc=np;if(!a)o?PR[pid]=o:delete PR[pid];if(!b)pc=op;if(!a||!b)draw()}}
 const go=p=>{touched=true;want=p;mode='p';newPz();document.querySelector('.tabs').scrollIntoView();read()};
-const setMode=m=>{mode=m;if(m==='p'&&ans>=0)newPz();else if(m==='p')puzzle();else{tactic();puzzle()}read()};
-function open(id,go){mode='t';cur=id;st=0;picked=true;tactic();puzzle();if(go)document.querySelector('.tabs').scrollIntoView();read()}
+const setMode=m=>{mode=m;if(m==='p'&&ans>=0)newPz();else if(m==='p')puzzle();else{tactic();puzzle()}if(m==='t'){picked=true;playT(0)}else read()};
+function open(id,go){mode='t';cur=id;st=0;picked=true;tactic();puzzle();if(go)document.querySelector('.tabs').scrollIntoView();playT(0)}
 function draw(){
   if(!picked)cur=focus();tactic();puzzle();if(mode==='s'&&$('phases').dataset.l!==lang){$('phases').dataset.l=lang;shot()}
  $('bk').hidden=!ready||mine;$('low').hidden=app&&!ready;$('nt').hidden=app;$('wipe').hidden=!ready||!Object.keys(PR).length;$('where').textContent=ready&&!mine?(app?tr('Your progress is saved only on this phone. Copy a backup before you change phones or delete the app.'):tr('Your progress is saved only in this browser. Clearing its data deletes it, and other devices will not show it.')):'';$('s-side').value=cfg.side;
@@ -255,7 +282,7 @@ $('hear').onclick=()=>talking?hush():read(true);$('mute').onclick=()=>{talkOn=!t
 $('lang').onchange=async e=>{hush();const l=e.target.value;if(!await useLang(l)){e.target.value=lang;return toast(tr('That language did not load. Check your connection and try again.'))}try{localStorage.setItem('padel-lang',l)}catch(x){}words();draw();talk()};
 $('fbo').onclick=()=>fbShow($('fb').hidden);$('fbt').oninput=$('fbw').onpointerdown=$('fbw').onfocus=fbLink;$('fbc').onclick=async()=>{const t=report();try{await navigator.clipboard.writeText(t);toast(tr('Message copied. Paste it to the person who shared this app with you.'))}catch(e){$('fbt').value=t;$('fbt').select();toast(tr('Select the text and copy it'))}};
 $('m-p').onclick=()=>setMode('p');$('m-t').onclick=()=>setMode('t');$('m-s').onclick=()=>openShot(sid);$('shot').onchange=e=>openShot(e.target.value);$('play').onclick=$('demo').onclick=()=>{if(!on&&sT>=sh().dur)sT=0;run2(!on)};$('slow').onclick=()=>{slow=!slow;$('slow').setAttribute('aria-pressed',slow);if(!on)run2(true)};$('tech').onclick=()=>openShot(Z.find(z=>z.tactic===cur).id,1);$('match').onclick=()=>open(sh().tactic,1);$('pnext').onclick=()=>{newPz();read();$('opts').querySelector('button').focus({preventScroll:true})};$('plearn').onclick=()=>open(pz.k,1);$('marks').onclick=e=>{const g=e.target.closest('[data-pick]');if(g)pick(+g.dataset.pick)};
-$('tac').onchange=e=>open(e.target.value);$('next').onclick=()=>{st=(st+1)%by(cur).s.length;court();read()};$('prev').onclick=()=>{st=Math.max(0,st-1);court();read()};
+$('tac').onchange=e=>open(e.target.value);$('next').onclick=()=>playT(Math.min(st+1,by(cur).s.length-1),true);$('prev').onclick=()=>playT(Math.max(0,st-1),true);$('tplay').onclick=pauseT;$('tslow').onclick=()=>{mSlow=!mSlow;court()};
 $('train').onclick=()=>{const l=of(cur);go(l.find(isNo)||l.find(p=>!PR[p.id])||l[0])};
 $('wipe').onclick=async()=>{const old={...PR},os=pc;for(const id in old)if(!await put('puzzles/'+id))return;await put('settings/puzzle',{streak:0});toast(tr('Progress cleared'),async()=>{for(const id in old)await put('puzzles/'+id,strip({id,...old[id]}));await put('settings/puzzle',os)})};
 $('s-side').onchange=e=>setCfg({side:e.target.value});
