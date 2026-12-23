@@ -186,7 +186,7 @@ function shot(){const z=sh();if(!z)return;$('shot').value=z.id;$('demo').setAttr
  frame();run2(on)}
 function openShot(id,go){mode='s';sid=id;picked=true;sT=calm?sh().hit:0;on=!calm;shot();puzzle();if(go)document.querySelector('.tabs').scrollIntoView();read()}
 const readS=()=>{const z=sh();return[tr(z.name),tr(z.what),tr('When to use it'),...z.when.map(x=>tr(x)),tr('Tips'),...z.tips.map(x=>tr(x))]};
-// Voice: every sentence is recorded once, in one voice, so it sounds the same for everyone. audio/<lang>.json maps each displayed sentence to [recording, start, length] and each recording, audio/<lang>-<tactic>.mp3, holds the sentences of one tactic. A sentence with no recording is read by the device's own voice, but only when Listen is tapped.
+// Voice: every sentence is recorded once, in one voice, so it sounds the same for everyone. audio/<lang>.json maps each displayed sentence to [recording, start, length] and each recording, audio/<lang>-<name>.mp3, holds the sentences of one tactic or one newer puzzle. A sentence with no recording is read by the device's own voice, but only when Listen is tapped.
 const SP=self.speechSynthesis,REG={en:'en-AU',es:'es-ES',pt:'pt-BR',it:'it-IT',fr:'fr-FR',de:'de-DE'};let talkOn=true,said=[];try{talkOn=localStorage.getItem('padel-voice')!=='off'}catch(e){}
 const canTalk=!!SP&&!!self.SpeechSynthesisUtterance;if(canTalk){SP.getVoices();addEventListener('pagehide',()=>SP.cancel());document.addEventListener('visibilitychange',()=>{if(document.hidden)SP.cancel()})}
 const AC=self.AudioContext||self.webkitAudioContext;let ax=null,idx={},packs={},talking=false,turn=0,playing=[];
@@ -201,7 +201,7 @@ async function say(parts,asked){hush();if(!talkOn&&!asked)return;const me=turn,l
    q.forEach((c,i)=>{const n=ax.createBufferSource();n.buffer=got[i];n.connect(ax.destination);n.start(t,c[1],c[2]);t+=c[2]+(/^[ABC]$/.test(parts[i])?.12:.3);playing.push(n)});
    playing.at(-1).onended=()=>{if(me===turn)hush()};return}}catch(e){}
  if(me!==turn)return;setTalk(false);if(asked)device(parts,asked)}
-const warm=()=>{if(!talkOn||!AC)return;const get=f=>ax?pack(f).catch(()=>{}):fetch('audio/'+f+'.mp3').then(x=>x.arrayBuffer()).catch(()=>{}),k=mode==='p'?pz?.k:mode==='t'?cur:sh()?.tactic,l=lang;index(l).then(m=>{if(m){get(l+'-common');if(k)get(l+'-'+k)}})};
+const warm=()=>{if(!talkOn||!AC)return;const get=f=>ax?pack(f).catch(()=>{}):fetch('audio/'+f+'.mp3').then(x=>x.arrayBuffer()).catch(()=>{}),k=mode==='p'?pz?.k:mode==='t'?cur:sh()?.tactic,l=lang;index(l).then(m=>{if(m){get(l+'-common');const c=mode==='p'&&pz&&m[tr(pz.q)]?.[0]||k;if(c)get(l+'-'+c)}})};
 // Shot names that are Spanish words are always spoken in Spanish, whatever the language of the sentence. Each part becomes pieces of [text, is Spanish, starts a sentence].
 const ES=/((?:bandeja|v[ií]bora|chiquita|bajada)s?)([.,:;!?]*)/gi;
 const pieces=parts=>parts.filter(Boolean).flatMap(p=>{if(lang==='es')return[[p,false,true]];const o=[];let i=0;const add=(t,es)=>{t=t.replace(/^[^\p{L}\p{N}]+/u,'').trim();if(t)o.push([t,es,!o.length])};
